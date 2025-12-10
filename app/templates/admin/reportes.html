@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Reportes{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4"><i class="bi bi-graph-up"></i> Reportes y Estadísticas</h2>
+
+    <!-- Resumen General -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white shadow">
+                <div class="card-body text-center">
+                    <h2>{{ estadisticas.Total }}</h2>
+                    <p class="mb-0">Total Tickets</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-secondary text-white shadow">
+                <div class="card-body text-center">
+                    <h2>{{ estadisticas['Sin Iniciar'] }}</h2>
+                    <p class="mb-0">Sin Iniciar</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white shadow">
+                <div class="card-body text-center">
+                    <h2>{{ estadisticas['En Proceso'] }}</h2>
+                    <p class="mb-0">En Proceso</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white shadow">
+                <div class="card-body text-center">
+                    <h2>{{ estadisticas['Finalizado'] }}</h2>
+                    <p class="mb-0">Finalizados</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Top Usuarios -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-trophy"></i> Top 10 Usuarios con Más Tickets</h5>
+                </div>
+                <div class="card-body">
+                    {% if usuarios_top %}
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Usuario</th>
+                                        <th>Email</th>
+                                        <th>Tickets</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for usuario in usuarios_top %}
+                                        <tr>
+                                            <td>{{ loop.index }}</td>
+                                            <td>{{ usuario.nombre }}</td>
+                                            <td>{{ usuario.email }}</td>
+                                            <td><span class="badge bg-primary">{{ usuario.total_tickets }}</span></td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No hay datos disponibles</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Tickets por Mes -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-calendar3"></i> Tickets por Mes (Últimos 6 meses)</h5>
+                </div>
+                <div class="card-body">
+                    {% if tickets_por_mes %}
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Año</th>
+                                        <th>Mes</th>
+                                        <th>Total Tickets</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for registro in tickets_por_mes %}
+                                        <tr>
+                                            <td>{{ registro.año|int }}</td>
+                                            <td>{{ registro.mes|int }}</td>
+                                            <td><span class="badge bg-info">{{ registro.total }}</span></td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No hay datos disponibles</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

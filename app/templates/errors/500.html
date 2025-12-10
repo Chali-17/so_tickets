@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Error 500 - Error Interno{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center mt-5">
+        <div class="col-md-6 text-center">
+            <i class="bi bi-exclamation-triangle text-danger" style="font-size: 5rem;"></i>
+            <h1 class="display-1 fw-bold">500</h1>
+            <h2>Error Interno del Servidor</h2>
+            <p class="lead">Algo salió mal. Por favor, intenta nuevamente más tarde.</p>
+            <a href="{{ url_for('main.index') }}" class="btn btn-primary">
+                <i class="bi bi-house"></i> Volver al Inicio
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

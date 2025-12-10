@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Usuarios{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-people"></i> Gestión de Usuarios</h2>
+        <a href="{{ url_for('admin.crear_usuario') }}" class="btn btn-primary">
+            <i class="bi bi-person-plus"></i> Crear Usuario
+        </a>
+    </div>
+
+    {% if usuarios.items %}
+        <div class="card shadow">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Email</th>
+                            <th>Rol</th>
+                            <th>Estado</th>
+                            <th>Fecha Registro</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for usuario in usuarios.items %}
+                            <tr>
+                                <td>{{ usuario.id_usuario }}</td>
+                                <td>{{ usuario.nombre }}</td>
+                                <td>{{ usuario.email }}</td>
+                                <td>
+                                    <span class="badge bg-{{ 'warning' if usuario.rol.nombre_rol == 'Admin/Soporte' else 'info' }}">
+                                        {{ usuario.rol.nombre_rol }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if usuario.activo %}
+                                        <span class="badge bg-success">Activo</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Inactivo</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ usuario.fecha_creacion|datetime('%d/%m/%Y') }}</td>
+                                <td>
+                                    {% if usuario.id_usuario != current_user.id_usuario %}
+                                        <form method="POST" action="{{ url_for('admin.toggle_usuario_activo', usuario_id=usuario.id_usuario) }}" style="display:inline;">
+                                            <button type="submit" class="btn btn-sm btn-{{ 'danger' if usuario.activo else 'success' }}">
+                                                <i class="bi bi-{{ 'x-circle' if usuario.activo else 'check-circle' }}"></i>
+                                                {{ 'Desactivar' if usuario.activo else 'Activar' }}
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <span class="text-muted">Tú</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Paginación -->
+        {% if usuarios.has_prev or usuarios.has_next %}
+            <nav class="mt-4">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item {{ 'disabled' if not usuarios.has_prev else '' }}">
+                        <a class="page-link" href="{{ url_for('admin.usuarios', page=usuarios.prev_num) if usuarios.has_prev else '#' }}">Anterior</a>
+                    </li>
+                    {% for page_num in usuarios.iter_pages() %}
+                        {% if page_num %}
+                            <li class="page-item {{ 'active' if page_num == usuarios.page else '' }}">
+                                <a class="page-link" href="{{ url_for('admin.usuarios', page=page_num) }}">{{ page_num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+                    <li class="page-item {{ 'disabled' if not usuarios.has_next else '' }}">
+                        <a class="page-link" href="{{ url_for('admin.usuarios', page=usuarios.next_num) if usuarios.has_next else '#' }}">Siguiente</a>
+                    </li>
+                </ul>
+            </nav>
+        {% endif %}
+    {% else %}
+        <div class="alert alert-info">No hay usuarios registrados.</div>
+    {% endif %}
+</div>
+{% endblock %}

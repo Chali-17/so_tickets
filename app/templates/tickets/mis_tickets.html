@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}Mis Tickets{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="bi bi-ticket-perforated"></i> Mis Tickets</h2>
+                <a href="{{ url_for('tickets.crear_ticket') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> Nuevo Ticket
+                </a>
+            </div>
+
+            <!-- Estadísticas -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-3">
+                    <div class="card bg-light">
+                        <div class="card-body text-center">
+                            <h3 class="mb-0">{{ estadisticas.total }}</h3>
+                            <p class="text-muted mb-0">Total</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-secondary text-white">
+                        <div class="card-body text-center">
+                            <h3 class="mb-0">{{ estadisticas.sin_iniciar }}</h3>
+                            <p class="mb-0">Sin Iniciar</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body text-center">
+                            <h3 class="mb-0">{{ estadisticas.en_proceso }}</h3>
+                            <p class="mb-0">En Proceso</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body text-center">
+                            <h3 class="mb-0">{{ estadisticas.finalizados }}</h3>
+                            <p class="mb-0">Finalizados</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filtros -->
+            <div class="card mb-3">
+                <div class="card-body">
+                    <div class="btn-group" role="group">
+                        <a href="{{ url_for('tickets.mis_tickets') }}" 
+                           class="btn btn-outline-primary {{ 'active' if not estado_filtro else '' }}">
+                            Todos
+                        </a>
+                        <a href="{{ url_for('tickets.mis_tickets', estado='Sin Iniciar') }}" 
+                           class="btn btn-outline-secondary {{ 'active' if estado_filtro == 'Sin Iniciar' else '' }}">
+                            Sin Iniciar
+                        </a>
+                        <a href="{{ url_for('tickets.mis_tickets', estado='En Proceso') }}" 
+                           class="btn btn-outline-primary {{ 'active' if estado_filtro == 'En Proceso' else '' }}">
+                            En Proceso
+                        </a>
+                        <a href="{{ url_for('tickets.mis_tickets', estado='Finalizado') }}" 
+                           class="btn btn-outline-success {{ 'active' if estado_filtro == 'Finalizado' else '' }}">
+                            Finalizados
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lista de Tickets -->
+            {% if tickets.items %}
+                <div class="card shadow">
+                    <div class="list-group list-group-flush">
+                        {% for ticket in tickets.items %}
+                            <a href="{{ url_for('tickets.ver_ticket', ticket_id=ticket.id_ticket) }}" 
+                               class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <span class="badge bg-{{ ticket.estado|estado_badge }} me-2">
+                                                {{ ticket.estado }}
+                                            </span>
+                                            <h5 class="mb-0">
+                                                <strong>#{{ ticket.id_ticket }}</strong> - {{ ticket.titulo }}
+                                            </h5>
+                                        </div>
+                                        <p class="mb-1 text-muted">
+                                            {{ ticket.descripcion_inicial|truncar(150) }}
+                                        </p>
+                                        <small class="text-muted">
+                                            <i class="bi bi-clock"></i> Creado {{ ticket.fecha_creacion|fecha_relativa }}
+                                            {% if ticket.contar_seguimientos() > 0 %}
+                                                | <i class="bi bi-chat-dots"></i> {{ ticket.contar_seguimientos() }} seguimiento(s)
+                                            {% endif %}
+                                        </small>
+                                    </div>
+                                    <div>
+                                        <i class="bi bi-chevron-right text-muted"></i>
+                                    </div>
+                                </div>
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Paginación -->
+                {% if tickets.has_prev or tickets.has_next %}
+                    <nav class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            <li class="page-item {{ 'disabled' if not tickets.has_prev else '' }}">
+                                <a class="page-link" href="{{ url_for('tickets.mis_tickets', page=tickets.prev_num, estado=estado_filtro) if tickets.has_prev else '#' }}">
+                                    Anterior
+                                </a>
+                            </li>
+                            
+                            {% for page_num in tickets.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                                {% if page_num %}
+                                    <li class="page-item {{ 'active' if page_num == tickets.page else '' }}">
+                                        <a class="page-link" href="{{ url_for('tickets.mis_tickets', page=page_num, estado=estado_filtro) }}">
+                                            {{ page_num }}
+                                        </a>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            <li class="page-item {{ 'disabled' if not tickets.has_next else '' }}">
+                                <a class="page-link" href="{{ url_for('tickets.mis_tickets', page=tickets.next_num, estado=estado_filtro) if tickets.has_next else '#' }}">
+                                    Siguiente
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                {% endif %}
+            {% else %}
+                <div class="alert alert-info text-center" role="alert">
+                    <i class="bi bi-info-circle" style="font-size: 3rem;"></i>
+                    <h4 class="mt-3">No hay tickets</h4>
+                    <p>{% if estado_filtro %}No tienes tickets en estado "{{ estado_filtro }}".{% else %}Aún no has creado ningún ticket.{% endif %}</p>
+                    <a href="{{ url_for('tickets.crear_ticket') }}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> Crear Mi Primer Ticket
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

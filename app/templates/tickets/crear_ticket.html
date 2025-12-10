@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Crear Ticket{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Inicio</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('tickets.mis_tickets') }}">Mis Tickets</a></li>
+                    <li class="breadcrumb-item active">Crear Ticket</li>
+                </ol>
+            </nav>
+
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-plus-circle"></i> Crear Nuevo Ticket</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('tickets.crear_ticket') }}" enctype="multipart/form-data" novalidate>
+                        {{ form.hidden_tag() }}
+                        
+                        <!-- Título -->
+                        <div class="mb-3">
+                            {{ form.titulo.label(class="form-label fw-bold") }}
+                            {{ form.titulo(class="form-control form-control-lg" + (" is-invalid" if form.titulo.errors else ""), placeholder="Ej: Problema con acceso a sistema") }}
+                            {% if form.titulo.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.titulo.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                            <small class="form-text text-muted">
+                                Describe brevemente el inconveniente
+                            </small>
+                        </div>
+
+                        <!-- Descripción -->
+                        <div class="mb-3">
+                            {{ form.descripcion.label(class="form-label fw-bold") }}
+                            {{ form.descripcion(class="form-control" + (" is-invalid" if form.descripcion.errors else ""), placeholder="Describe detalladamente el problema...") }}
+                            {% if form.descripcion.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.descripcion.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                            <small class="form-text text-muted">
+                                Proporciona toda la información relevante para resolver el inconveniente
+                            </small>
+                        </div>
+
+                        <!-- Adjunto -->
+                        <div class="mb-4">
+                            {{ form.adjunto.label(class="form-label fw-bold") }}
+                            {{ form.adjunto(class="form-control" + (" is-invalid" if form.adjunto.errors else "")) }}
+                            {% if form.adjunto.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.adjunto.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                            <small class="form-text text-muted">
+                                <i class="bi bi-info-circle"></i> Formatos permitidos: PNG, JPG, JPEG, GIF (Máx. 16MB)
+                            </small>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('tickets.mis_tickets') }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle"></i> Cancelar
+                            </a>
+                            {{ form.submit(class="btn btn-primary btn-lg px-5") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Info Alert -->
+            <div class="alert alert-info mt-3" role="alert">
+                <i class="bi bi-lightbulb"></i> <strong>Tip:</strong> Proporciona toda la información posible para que el equipo de soporte pueda ayudarte más rápido.
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

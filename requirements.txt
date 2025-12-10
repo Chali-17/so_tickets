@@ -1,0 +1,28 @@
+# Core Framework
+Flask==3.0.0
+Flask-SQLAlchemy==3.1.1
+Flask-Login==0.6.3
+Flask-WTF==1.2.1
+Flask-Migrate==4.0.5
+
+# Database
+psycopg2-binary==2.9.9
+SQLAlchemy>=2.0.35
+
+# Security
+Werkzeug==3.0.1
+email-validator==2.1.0
+python-dotenv==1.0.0
+bcrypt==4.1.2
+
+# File Upload & Validation
+Pillow>=10.0.0
+
+# Forms
+WTForms==3.1.1
+
+# Date/Time
+pytz==2023.3
+
+# Utils
+click==8.1.7
