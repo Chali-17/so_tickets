@@ -6,24 +6,39 @@
 <div class="container">
     <div class="row justify-content-center">
         <div class="col-md-6">
+
+            <!-- Breadcrumb -->
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">Dashboard</a></li>
-                    <li class="breadcrumb-item"><a href="{{ url_for('admin.usuarios') }}">Usuarios</a></li>
+                    <li class="breadcrumb-item">
+                        <a href="{{ url_for('admin.dashboard') }}" class="prolink-link">Dashboard</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="{{ url_for('admin.usuarios') }}" class="prolink-link">Usuarios</a>
+                    </li>
                     <li class="breadcrumb-item active">Crear Usuario</li>
                 </ol>
             </nav>
 
-            <div class="card shadow">
-                <div class="card-header bg-primary text-white">
-                    <h4 class="mb-0"><i class="bi bi-person-plus"></i> Crear Nuevo Usuario</h4>
+            <!-- Card -->
+            <div class="card shadow" style="border-top: 5px solid var(--prolink-orange);">
+
+                <!-- HEADER -->
+                <div class="card-header text-white"
+                     style="background: var(--prolink-blue);">
+                    <h4 class="mb-0">
+                        <i class="bi bi-person-plus"></i> Crear Nuevo Usuario
+                    </h4>
                 </div>
+
                 <div class="card-body">
+
                     <form method="POST" action="{{ url_for('admin.crear_usuario') }}" novalidate>
                         {{ form.hidden_tag() }}
-                        
+
+                        <!-- NOMBRE -->
                         <div class="mb-3">
-                            {{ form.nombre.label(class="form-label") }}
+                            {{ form.nombre.label(class="form-label fw-bold") }}
                             {{ form.nombre(class="form-control" + (" is-invalid" if form.nombre.errors else "")) }}
                             {% if form.nombre.errors %}
                                 <div class="invalid-feedback">
@@ -32,8 +47,9 @@
                             {% endif %}
                         </div>
 
+                        <!-- EMAIL -->
                         <div class="mb-3">
-                            {{ form.email.label(class="form-label") }}
+                            {{ form.email.label(class="form-label fw-bold") }}
                             {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else "")) }}
                             {% if form.email.errors %}
                                 <div class="invalid-feedback">
@@ -42,8 +58,9 @@
                             {% endif %}
                         </div>
 
+                        <!-- PASSWORD -->
                         <div class="mb-3">
-                            {{ form.password.label(class="form-label") }}
+                            {{ form.password.label(class="form-label fw-bold") }}
                             {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else "")) }}
                             {% if form.password.errors %}
                                 <div class="invalid-feedback">
@@ -52,8 +69,9 @@
                             {% endif %}
                         </div>
 
+                        <!-- ROL -->
                         <div class="mb-3">
-                            {{ form.rol.label(class="form-label") }}
+                            {{ form.rol.label(class="form-label fw-bold") }}
                             {{ form.rol(class="form-select" + (" is-invalid" if form.rol.errors else "")) }}
                             {% if form.rol.errors %}
                                 <div class="invalid-feedback">
@@ -62,14 +80,22 @@
                             {% endif %}
                         </div>
 
+                        <!-- BOTONES -->
                         <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-                            <a href="{{ url_for('admin.usuarios') }}" class="btn btn-secondary">
+                            <a href="{{ url_for('admin.usuarios') }}"
+                               class="btn"
+                               style="background: #8A8A8A; color: white;">
                                 <i class="bi bi-x-circle"></i> Cancelar
                             </a>
-                            {{ form.submit(class="btn btn-primary") }}
+
+                            {{ form.submit(class="btn btn-primary",
+                                           style="background: var(--prolink-blue); border-color: var(--prolink-blue);") }}
                         </div>
+
                     </form>
+
                 </div>
+
             </div>
         </div>
     </div>

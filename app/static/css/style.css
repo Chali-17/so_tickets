@@ -1,7 +1,12 @@
-/* Estilos Personalizados para el Sistema de Tickets */
-
+/* ==========================================
+   PALETA CORPORATIVA PROLINK
+========================================== */
 :root {
-    --primary-color: #0d6efd;
+    --prolink-blue: #1F3C5A;
+    --prolink-orange: #F28C28;
+
+    /* Reemplazamos colores del sistema por la identidad PROLINK */
+    --primary-color: var(--prolink-blue);
     --secondary-color: #6c757d;
     --success-color: #198754;
     --danger-color: #dc3545;
@@ -9,6 +14,9 @@
     --info-color: #0dcaf0;
 }
 
+/* ==========================================
+   GENERAL
+========================================== */
 body {
     min-height: 100vh;
     display: flex;
@@ -19,30 +27,91 @@ main {
     flex: 1;
 }
 
-/* Cards */
+/* ==========================================
+   LOGIN PERSONALIZADO PROLINK
+========================================== */
+
+/* Tarjeta con borde naranja */
+.login-card-border {
+    border-top: 6px solid var(--prolink-orange);
+}
+
+/* Encabezado */
+.prolink-header {
+    background-color: var(--prolink-blue) !important;
+}
+
+/* Botón principal */
+.prolink-btn {
+    background-color: var(--prolink-blue) !important;
+    border-color: var(--prolink-blue) !important;
+    color: #fff;
+}
+
+.prolink-btn:hover {
+    background-color: var(--prolink-orange) !important;
+    border-color: var(--prolink-orange) !important;
+}
+
+/* Enlaces */
+.prolink-link {
+    color: var(--prolink-blue);
+    font-weight: 600;
+}
+
+.prolink-link:hover {
+    color: var(--prolink-orange);
+}
+
+/* ==========================================
+   NAVBAR
+========================================== */
+.navbar {
+    background-color: var(--prolink-blue) !important;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.navbar-brand, .nav-link {
+    color: white !important;
+}
+
+.nav-link:hover {
+    color: var(--prolink-orange) !important;
+}
+
+/* ==========================================
+   CARDS
+========================================== */
 .card {
     border-radius: 0.5rem;
     transition: transform 0.2s, box-shadow 0.2s;
+    animation: fadeIn 0.3s ease-in;
 }
 
 .card:hover {
     transform: translateY(-2px);
 }
 
-/* Badges */
+/* ==========================================
+   BADGES
+========================================== */
 .badge {
     padding: 0.5em 0.8em;
     font-weight: 500;
 }
 
-/* List Group */
+/* ==========================================
+   LIST GROUP
+========================================== */
 .list-group-item-action:hover {
     background-color: #f8f9fa;
     transform: translateX(5px);
     transition: all 0.2s;
 }
 
-/* Buttons */
+/* ==========================================
+   BUTTONS
+========================================== */
 .btn {
     border-radius: 0.375rem;
     transition: all 0.2s;
@@ -53,51 +122,37 @@ main {
     box-shadow: 0 4px 8px rgba(0,0,0,0.1);
 }
 
-/* Forms */
+/* ==========================================
+   FORMS
+========================================== */
 .form-control:focus, .form-select:focus {
     border-color: var(--primary-color);
-    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    box-shadow: 0 0 0 0.25rem rgba(31, 60, 90, 0.25);
 }
 
-/* Navbar */
-.navbar {
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-}
-
-/* Jumbotron */
-.jumbotron {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-}
-
-/* Tables */
+/* ==========================================
+   TABLES
+========================================== */
 .table-hover tbody tr:hover {
-    background-color: rgba(13, 110, 253, 0.05);
+    background-color: rgba(31, 60, 90, 0.08);
 }
 
-/* Alerts */
+/* ==========================================
+   ALERTS
+========================================== */
 .alert {
     border-radius: 0.5rem;
     border-left: 4px solid;
 }
 
-.alert-success {
-    border-left-color: var(--success-color);
-}
+.alert-success { border-left-color: var(--success-color); }
+.alert-danger { border-left-color: var(--danger-color); }
+.alert-warning { border-left-color: var(--warning-color); }
+.alert-info { border-left-color: var(--info-color); }
 
-.alert-danger {
-    border-left-color: var(--danger-color);
-}
-
-.alert-warning {
-    border-left-color: var(--warning-color);
-}
-
-.alert-info {
-    border-left-color: var(--info-color);
-}
-
-/* Pagination */
+/* ==========================================
+   PAGINATION
+========================================== */
 .pagination .page-link {
     color: var(--primary-color);
 }
@@ -107,28 +162,24 @@ main {
     border-color: var(--primary-color);
 }
 
-/* Footer */
+/* ==========================================
+   FOOTER
+========================================== */
 footer {
     margin-top: auto;
 }
 
-/* Animations */
+/* ==========================================
+   ANIMATIONS
+========================================== */
 @keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
-.card, .alert {
-    animation: fadeIn 0.3s ease-in;
-}
-
-/* Responsive */
+/* ==========================================
+   RESPONSIVE
+========================================== */
 @media (max-width: 768px) {
     .jumbotron {
         padding: 2rem 1rem;
@@ -139,33 +190,109 @@ footer {
     }
 }
 
-/* Custom utilities */
-.shadow-sm {
-    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075) !important;
+/* ==========================================
+   CUSTOM UTILITIES
+========================================== */
+.shadow-sm { box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075) !important; }
+.shadow { box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15) !important; }
+.shadow-lg { box-shadow: 0 1rem 3rem rgba(0,0,0,0.175) !important; }
+
+/* ==========================================
+   SCROLLBAR
+========================================== */
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: #f1f1f1; }
+::-webkit-scrollbar-thumb { background: #888; border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover { background: #555; }
+
+
+/* ==========================================
+   COLORES DE ESTADOS — PROLINK
+========================================== */
+.estado-sin-iniciar {
+    background-color: var(--secondary-color) !important;
+    color: white !important;
 }
 
-.shadow {
-    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+.estado-en-proceso {
+    background-color: var(--prolink-blue) !important;
+    color: white !important;
 }
 
-.shadow-lg {
-    box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.175) !important;
+.estado-finalizado {
+    background-color: var(--prolink-orange) !important;
+    color: white !important;
 }
 
-/* Scrollbar personalizado */
-::-webkit-scrollbar {
-    width: 10px;
+/* Botón filtro Finalizados */
+.filtro-finalizados {
+    border: 2px solid var(--prolink-orange) !important;
+    color: var(--prolink-orange) !important;
+    font-weight: 500;
 }
 
-::-webkit-scrollbar-track {
-    background: #f1f1f1;
+.filtro-finalizados.active {
+    background-color: var(--prolink-orange) !important;
+    color: white !important;
 }
 
-::-webkit-scrollbar-thumb {
-    background: #888;
-    border-radius: 5px;
+
+
+/* ================================
+   BOTONES FILTRO - PROLINK STYLE
+================================ */
+
+/* Azul PROLINK */
+.btn-prolink-blue-outline {
+    color: var(--prolink-blue);
+    border-color: var(--prolink-blue);
 }
 
-::-webkit-scrollbar-thumb:hover {
-    background: #555;
+.btn-prolink-blue-outline:hover,
+.btn-prolink-blue-outline.active {
+    background-color: var(--prolink-blue);
+    color: white !important;
 }
+
+/* Naranja PROLINK */
+.btn-prolink-orange-outline {
+    color: var(--prolink-orange);
+    border-color: var(--prolink-orange);
+}
+
+.btn-prolink-orange-outline:hover,
+.btn-prolink-orange-outline.active {
+    background-color: var(--prolink-orange);
+    color: white !important;
+}
+
+/* Gris para Sin Iniciar */
+.btn-prolink-gray-outline {
+    color: #6c757d;
+    border-color: #6c757d;
+}
+
+.btn-prolink-gray-outline:hover,
+.btn-prolink-gray-outline.active {
+    background-color: #6c757d;
+    color: white !important;
+}
+
+
+
+/* Botón activar (azul) */
+.accion-usuario.activar {
+    background-color: var(--prolink-blue);
+    color: white;
+    border: none;
+}
+
+/* Botón desactivar (naranja) */
+.accion-usuario.desactivar {
+    background-color: var(--prolink-orange);
+    color: white;
+    border: none;
+}
+
+
+

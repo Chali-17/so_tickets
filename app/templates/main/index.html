@@ -3,106 +3,130 @@
 {% block title %}Inicio - Sistema de Tickets{% endblock %}
 
 {% block content %}
-<div class="container">
-    <!-- Hero Section -->
-    <div class="row mb-5">
-        <div class="col-lg-12">
-            <div class="jumbotron bg-light p-5 rounded-3 shadow-sm">
-                <h1 class="display-4">
-                    <i class="bi bi-ticket-perforated text-primary"></i> 
-                    Sistema de Gestión de Tickets
-                </h1>
-                <p class="lead">Plataforma profesional para la gestión eficiente de incidencias y soporte técnico</p>
-                <hr class="my-4">
-                
-                {% if current_user.is_authenticated %}
-                    <p class="mb-4">Bienvenido, <strong>{{ current_user.nombre }}</strong>. Comienza a gestionar tus tickets.</p>
-                    
-                    {% if current_user.es_admin() %}
-                        <div class="d-grid gap-2 d-md-block">
-                            <a class="btn btn-primary btn-lg" href="{{ url_for('admin.dashboard') }}" role="button">
-                                <i class="bi bi-speedometer2"></i> Ir al Dashboard
-                            </a>
-                            <a class="btn btn-outline-primary btn-lg" href="{{ url_for('tickets.todos_tickets') }}" role="button">
-                                <i class="bi bi-list-task"></i> Ver Todos los Tickets
-                            </a>
-                        </div>
-                    {% else %}
-                        <div class="d-grid gap-2 d-md-block">
-                            <a class="btn btn-primary btn-lg" href="{{ url_for('tickets.crear_ticket') }}" role="button">
-                                <i class="bi bi-plus-circle"></i> Crear Nuevo Ticket
-                            </a>
-                            <a class="btn btn-outline-primary btn-lg" href="{{ url_for('tickets.mis_tickets') }}" role="button">
-                                <i class="bi bi-ticket"></i> Ver Mis Tickets
-                            </a>
-                        </div>
-                    {% endif %}
+<div class="container py-4">
+
+    <!-- HERO SECTION -->
+    <div class="hero-section p-5 mb-5 rounded-4 shadow-lg text-center"
+         style="background: linear-gradient(135deg, #1F3C5A 0%, #274b6f 100%); color: white;">
+
+        <!-- Logo PROLINK -->
+        <img src="{{ url_for('static', filename='img/logo.png') }}" width="130" class="mb-3" alt="PROLINK Logo">
+
+        <h1 class="display-5 fw-bold mb-3">
+            Sistema de Gestión de Tickets
+        </h1>
+
+        <p class="lead mb-4" style="max-width: 650px; margin: auto;">
+            Plataforma profesional desarrollada para la gestión eficiente de incidencias,
+            soporte técnico y comunicación con los clientes.
+        </p>
+
+        <hr class="border-light mb-4">
+
+        {% if current_user.is_authenticated %}
+            <p class="fw-semibold mb-4">Bienvenido, {{ current_user.nombre }}.</p>
+
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+
+                {% if current_user.es_admin() %}
+                <a class="btn btn-light btn-lg px-4" href="{{ url_for('admin.dashboard') }}">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </a>
+
+                <a class="btn btn-outline-light btn-lg px-4" href="{{ url_for('tickets.todos_tickets') }}">
+                    <i class="bi bi-list-task"></i> Ver Tickets
+                </a>
+
                 {% else %}
-                    <p class="mb-4">Sistema profesional con autenticación segura y control de acceso basado en roles.</p>
-                    <div class="d-grid gap-2 d-md-block">
-                        <a class="btn btn-primary btn-lg" href="{{ url_for('auth.registro') }}" role="button">
-                            <i class="bi bi-person-plus"></i> Registrarse
-                        </a>
-                        <a class="btn btn-outline-primary btn-lg" href="{{ url_for('auth.login') }}" role="button">
-                            <i class="bi bi-box-arrow-in-right"></i> Iniciar Sesión
-                        </a>
-                    </div>
+                <a class="btn btn-warning btn-lg px-4 text-dark fw-bold"
+                   style="background-color: var(--prolink-orange); border-color: var(--prolink-orange);"
+                   href="{{ url_for('tickets.crear_ticket') }}">
+                    <i class="bi bi-plus-circle"></i> Crear Ticket
+                </a>
+
+                <a class="btn btn-outline-light btn-lg px-4" href="{{ url_for('tickets.mis_tickets') }}">
+                    <i class="bi bi-ticket-detailed"></i> Mis Tickets
+                </a>
                 {% endif %}
             </div>
-        </div>
+
+        {% else %}
+            <p class="fw-semibold mb-4">
+                Inicia sesión para comenzar a gestionar tus tickets de manera eficiente.
+            </p>
+
+            <a class="btn btn-warning btn-lg px-4 fw-bold text-dark"
+               style="background-color: var(--prolink-orange);" href="{{ url_for('auth.registro') }}">
+                <i class="bi bi-person-plus"></i> Registrarse
+            </a>
+
+            <a class="btn btn-outline-light btn-lg px-4" href="{{ url_for('auth.login') }}">
+                <i class="bi bi-box-arrow-in-right"></i> Iniciar Sesión
+            </a>
+        {% endif %}
     </div>
 
-    <!-- Features Section -->
+    <!-- FEATURES SECTION -->
     <div class="row g-4 mb-5">
+
         <div class="col-md-4">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body text-center">
-                    <i class="bi bi-shield-check text-primary" style="font-size: 3rem;"></i>
-                    <h5 class="card-title mt-3">Seguridad Profesional</h5>
-                    <p class="card-text">Autenticación robusta, protección CSRF y passwords encriptados con bcrypt.</p>
-                </div>
+            <div class="card shadow-sm border-0 text-center p-4">
+                <i class="bi bi-shield-lock fs-1 text-primary"></i>
+                <h4 class="mt-3">Seguridad Profesional</h4>
+                <p class="text-muted">
+                    Autenticación robusta, protección CSRF y contraseñas encriptadas con bcrypt.
+                </p>
             </div>
         </div>
+
         <div class="col-md-4">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body text-center">
-                    <i class="bi bi-diagram-3 text-primary" style="font-size: 3rem;"></i>
-                    <h5 class="card-title mt-3">Arquitectura MVC</h5>
-                    <p class="card-text">Código organizado siguiendo el patrón Modelo-Vista-Controlador.</p>
-                </div>
+            <div class="card shadow-sm border-0 text-center p-4">
+                <i class="bi bi-diagram-3 fs-1 text-primary"></i>
+                <h4 class="mt-3">Arquitectura MVC</h4>
+                <p class="text-muted">
+                    Código limpio, escalable y organizado para un sistema profesional.
+                </p>
             </div>
         </div>
+
         <div class="col-md-4">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body text-center">
-                    <i class="bi bi-graph-up text-primary" style="font-size: 3rem;"></i>
-                    <h5 class="card-title mt-3">Dashboard Intuitivo</h5>
-                    <p class="card-text">Visualización de estadísticas y seguimiento en tiempo real.</p>
-                </div>
+            <div class="card shadow-sm border-0 text-center p-4">
+                <i class="bi bi-graph-up-arrow fs-1 text-primary"></i>
+                <h4 class="mt-3">Dashboard Intuitivo</h4>
+                <p class="text-muted">
+                    Visualización de estadísticas y seguimiento en tiempo real.
+                </p>
             </div>
+        </div>
+
+    </div>
+
+    <!-- INFO SECTION -->
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <h3 class="fw-bold">
+                <i class="bi bi-person-badge text-primary"></i> Para Clientes
+            </h3>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item"><i class="bi bi-check-circle text-primary"></i> Crear tickets de soporte</li>
+                <li class="list-group-item"><i class="bi bi-check-circle text-primary"></i> Adjuntar imágenes y documentos</li>
+                <li class="list-group-item"><i class="bi bi-check-circle text-primary"></i> Seguimiento en tiempo real</li>
+                <li class="list-group-item"><i class="bi bi-check-circle text-primary"></i> Historial completo de incidencias</li>
+            </ul>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <h3 class="fw-bold">
+                <i class="bi bi-headset text-primary"></i> Para Soporte / Admin
+            </h3>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item"><i class="bi bi-check-circle text-primary"></i> Dashboard con estadísticas</li>
+                <li class="list-group-item"><i class="bi bi-check-circle text-primary"></i> Gestión de estados</li>
+                <li class="list-group-item"><i class="bi bi-check-circle text-primary"></i> Notas de seguimiento detalladas</li>
+                <li class="list-group-item"><i class="bi bi-check-circle text-primary"></i> Administración de usuarios</li>
+            </ul>
         </div>
     </div>
 
-    <!-- Info Section -->
-    <div class="row">
-        <div class="col-lg-6">
-            <h3><i class="bi bi-person-badge text-primary"></i> Para Clientes</h3>
-            <ul class="list-group list-group-flush mb-4">
-                <li class="list-group-item"><i class="bi bi-check-circle text-success"></i> Crear tickets de soporte</li>
-                <li class="list-group-item"><i class="bi bi-check-circle text-success"></i> Adjuntar imágenes y documentación</li>
-                <li class="list-group-item"><i class="bi bi-check-circle text-success"></i> Seguimiento en tiempo real</li>
-                <li class="list-group-item"><i class="bi bi-check-circle text-success"></i> Historial completo de tickets</li>
-            </ul>
-        </div>
-        <div class="col-lg-6">
-            <h3><i class="bi bi-headset text-primary"></i> Para Soporte/Admin</h3>
-            <ul class="list-group list-group-flush mb-4">
-                <li class="list-group-item"><i class="bi bi-check-circle text-success"></i> Dashboard con estadísticas</li>
-                <li class="list-group-item"><i class="bi bi-check-circle text-success"></i> Gestión de estados de tickets</li>
-                <li class="list-group-item"><i class="bi bi-check-circle text-success"></i> Notas de seguimiento detalladas</li>
-                <li class="list-group-item"><i class="bi bi-check-circle text-success"></i> Administración de usuarios</li>
-            </ul>
-        </div>
-    </div>
 </div>
 {% endblock %}

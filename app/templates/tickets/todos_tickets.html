@@ -6,44 +6,61 @@
 <div class="container-fluid">
     <div class="row">
         <div class="col-12">
-            <h2 class="mb-4"><i class="bi bi-list-task"></i> Todos los Tickets</h2>
+            <h2 class="mb-4">
+                <i class="bi bi-list-task" style="color: var(--prolink-blue);"></i>
+                Todos los Tickets
+            </h2>
 
-            <!-- Estadísticas -->
+            <!-- ESTADÍSTICAS -->
             <div class="row g-3 mb-4">
+
+                <!-- Total -->
                 <div class="col-md-2">
-                    <div class="card bg-light">
+                    <div class="card shadow-sm" style="border-top: 4px solid var(--prolink-blue);">
                         <div class="card-body text-center">
                             <h3 class="mb-0">{{ estadisticas.Total }}</h3>
                             <p class="text-muted mb-0 small">Total</p>
                         </div>
                     </div>
                 </div>
+
+                <!-- Sin Iniciar -->
                 <div class="col-md-2">
-                    <div class="card bg-secondary text-white">
+                    <div class="card text-white shadow-sm"
+                         style="background: #8A8A8A; border-top: 4px solid var(--prolink-orange);">
                         <div class="card-body text-center">
                             <h3 class="mb-0">{{ estadisticas['Sin Iniciar'] }}</h3>
                             <p class="mb-0 small">Sin Iniciar</p>
                         </div>
                     </div>
                 </div>
+
+                <!-- En Proceso -->
                 <div class="col-md-2">
-                    <div class="card bg-primary text-white">
+                    <div class="card text-white shadow-sm"
+                         style="background: var(--prolink-blue); border-top: 4px solid var(--prolink-orange);">
                         <div class="card-body text-center">
                             <h3 class="mb-0">{{ estadisticas['En Proceso'] }}</h3>
                             <p class="mb-0 small">En Proceso</p>
                         </div>
                     </div>
                 </div>
+
+                <!-- Finalizados -->
                 <div class="col-md-2">
-                    <div class="card bg-success text-white">
+                    <div class="card text-white shadow-sm"
+                         style="background: var(--prolink-orange); border-top: 4px solid var(--prolink-blue);">
                         <div class="card-body text-center">
                             <h3 class="mb-0">{{ estadisticas['Finalizado'] }}</h3>
                             <p class="mb-0 small">Finalizados</p>
                         </div>
                     </div>
                 </div>
+
+                <!-- Cancelados -->
                 <div class="col-md-2">
-                    <div class="card bg-danger text-white">
+                    <div class="card text-white shadow-sm"
+                         style="background: #555; border-top: 4px solid var(--prolink-orange);">
                         <div class="card-body text-center">
                             <h3 class="mb-0">{{ estadisticas['Cancelado'] }}</h3>
                             <p class="mb-0 small">Cancelados</p>
@@ -52,25 +69,48 @@
                 </div>
             </div>
 
-            <!-- Filtros -->
-            <div class="card mb-3">
+            <!-- FILTROS -->
+            <div class="card shadow-sm mb-3">
                 <div class="card-body">
-                    <div class="btn-group" role="group">
-                        <a href="{{ url_for('tickets.todos_tickets') }}" class="btn btn-outline-primary {{ 'active' if not estado_filtro else '' }}">Todos</a>
-                        <a href="{{ url_for('tickets.todos_tickets', estado='Sin Iniciar') }}" class="btn btn-outline-secondary {{ 'active' if estado_filtro == 'Sin Iniciar' else '' }}">Sin Iniciar</a>
-                        <a href="{{ url_for('tickets.todos_tickets', estado='En Proceso') }}" class="btn btn-outline-primary {{ 'active' if estado_filtro == 'En Proceso' else '' }}">En Proceso</a>
-                        <a href="{{ url_for('tickets.todos_tickets', estado='Finalizado') }}" class="btn btn-outline-success {{ 'active' if estado_filtro == 'Finalizado' else '' }}">Finalizados</a>
-                        <a href="{{ url_for('tickets.todos_tickets', estado='Cancelado') }}" class="btn btn-outline-danger {{ 'active' if estado_filtro == 'Cancelado' else '' }}">Cancelados</a>
+
+                    <div class="btn-group">
+
+                        <a href="{{ url_for('tickets.todos_tickets') }}"
+                           class="btn btn-outline-prolink {{ 'active' if not estado_filtro else '' }}">
+                           Todos
+                        </a>
+
+                        <a href="{{ url_for('tickets.todos_tickets', estado='Sin Iniciar') }}"
+                           class="btn btn-outline-prolink-secondary {{ 'active' if estado_filtro == 'Sin Iniciar' else '' }}">
+                           Sin Iniciar
+                        </a>
+
+                        <a href="{{ url_for('tickets.todos_tickets', estado='En Proceso') }}"
+                           class="btn btn-outline-prolink {{ 'active' if estado_filtro == 'En Proceso' else '' }}">
+                           En Proceso
+                        </a>
+
+                        <a href="{{ url_for('tickets.todos_tickets', estado='Finalizado') }}"
+                           class="btn btn-outline-prolink-orange {{ 'active' if estado_filtro == 'Finalizado' else '' }}">
+                           Finalizados
+                        </a>
+
+                        <a href="{{ url_for('tickets.todos_tickets', estado='Cancelado') }}"
+                           class="btn btn-outline-prolink-secondary {{ 'active' if estado_filtro == 'Cancelado' else '' }}">
+                           Cancelados
+                        </a>
+
                     </div>
+
                 </div>
             </div>
 
-            <!-- Tabla de Tickets -->
+            <!-- TABLA DE TICKETS -->
             {% if tickets.items %}
                 <div class="card shadow">
                     <div class="table-responsive">
                         <table class="table table-hover mb-0">
-                            <thead class="table-light">
+                            <thead style="background: var(--prolink-blue); color: white;">
                                 <tr>
                                     <th>ID</th>
                                     <th>Estado</th>
@@ -85,13 +125,23 @@
                                 {% for ticket in tickets.items %}
                                     <tr>
                                         <td><strong>#{{ ticket.id_ticket }}</strong></td>
-                                        <td><span class="badge bg-{{ ticket.estado|estado_badge }}">{{ ticket.estado }}</span></td>
+                                        <td>
+                                            <span class="badge bg-{{ ticket.estado|estado_badge }}">
+                                                {{ ticket.estado }}
+                                            </span>
+                                        </td>
                                         <td>{{ ticket.titulo|truncar(50) }}</td>
                                         <td>{{ ticket.creador.nombre }}</td>
                                         <td>{{ ticket.fecha_creacion|datetime('%d/%m/%Y') }}</td>
-                                        <td><span class="badge bg-info">{{ ticket.contar_seguimientos() }}</span></td>
                                         <td>
-                                            <a href="{{ url_for('tickets.ver_ticket', ticket_id=ticket.id_ticket) }}" class="btn btn-sm btn-primary">
+                                            <span class="badge"
+                                                  style="background: var(--prolink-orange);">
+                                                  {{ ticket.contar_seguimientos() }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <a href="{{ url_for('tickets.ver_ticket', ticket_id=ticket.id_ticket) }}"
+                                               class="btn btn-sm prolink-btn">
                                                 <i class="bi bi-eye"></i> Ver
                                             </a>
                                         </td>
@@ -102,33 +152,11 @@
                     </div>
                 </div>
 
-                <!-- Paginación -->
-                {% if tickets.has_prev or tickets.has_next %}
-                    <nav class="mt-4">
-                        <ul class="pagination justify-content-center">
-                            <li class="page-item {{ 'disabled' if not tickets.has_prev else '' }}">
-                                <a class="page-link" href="{{ url_for('tickets.todos_tickets', page=tickets.prev_num, estado=estado_filtro) if tickets.has_prev else '#' }}">Anterior</a>
-                            </li>
-                            {% for page_num in tickets.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
-                                {% if page_num %}
-                                    <li class="page-item {{ 'active' if page_num == tickets.page else '' }}">
-                                        <a class="page-link" href="{{ url_for('tickets.todos_tickets', page=page_num, estado=estado_filtro) }}">{{ page_num }}</a>
-                                    </li>
-                                {% else %}
-                                    <li class="page-item disabled"><span class="page-link">...</span></li>
-                                {% endif %}
-                            {% endfor %}
-                            <li class="page-item {{ 'disabled' if not tickets.has_next else '' }}">
-                                <a class="page-link" href="{{ url_for('tickets.todos_tickets', page=tickets.next_num, estado=estado_filtro) if tickets.has_next else '#' }}">Siguiente</a>
-                            </li>
-                        </ul>
-                    </nav>
-                {% endif %}
             {% else %}
                 <div class="alert alert-info text-center">
                     <i class="bi bi-info-circle" style="font-size: 3rem;"></i>
                     <h4 class="mt-3">No hay tickets</h4>
-                    <p>No se encontraron tickets{% if estado_filtro %} en estado "{{ estado_filtro }}"{% endif %}.</p>
+                    <p>No se encontraron tickets.</p>
                 </div>
             {% endif %}
         </div>
