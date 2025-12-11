@@ -6,6 +6,7 @@
 <div class="container">
     <div class="row">
         <div class="col-lg-8">
+
             <!-- Breadcrumb -->
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
@@ -33,25 +34,24 @@
                     </div>
                 </div>
                 <div class="card-body">
+
                     <div class="mb-3">
-                        <strong><i class="bi bi-person"></i> Creado por:</strong> {{ ticket.creador.nombre }}
-                        <br>
-                        <strong><i class="bi bi-calendar"></i> Fecha:</strong> {{ ticket.fecha_creacion|datetime }}
-                        <br>
+                        <strong><i class="bi bi-person"></i> Creado por:</strong> {{ ticket.creador.nombre }}<br>
+                        <strong><i class="bi bi-calendar"></i> Fecha:</strong> {{ ticket.fecha_creacion|datetime }}<br>
                         <strong><i class="bi bi-clock-history"></i> Última actualización:</strong> {{ ticket.fecha_actualizacion|fecha_relativa }}
                     </div>
+
                     <hr>
                     <h5>Descripción:</h5>
                     <p class="text-break" style="white-space: pre-wrap;">{{ ticket.descripcion_inicial }}</p>
-                    
+
                     {% if ticket.adjunto_inicial_url %}
                         <div class="mt-3">
                             <h6>Adjunto:</h6>
                             <a href="{{ url_for('static', filename=ticket.adjunto_inicial_url) }}" target="_blank">
-                                <img src="{{ url_for('static', filename=ticket.adjunto_inicial_url) }}" 
-                                     class="img-fluid rounded shadow-sm" 
-                                     style="max-height: 400px;" 
-                                     alt="Adjunto del ticket">
+                                <img src="{{ url_for('static', filename=ticket.adjunto_inicial_url) }}"
+                                     class="img-fluid rounded shadow-sm"
+                                     style="max-height: 400px;">
                             </a>
                         </div>
                     {% endif %}
@@ -61,28 +61,30 @@
             <!-- Seguimientos -->
             {% if seguimientos %}
                 <h4 class="mb-3"><i class="bi bi-chat-dots"></i> Seguimientos ({{ seguimientos|length }})</h4>
+
                 {% for seguimiento in seguimientos %}
                     <div class="card mb-3 shadow-sm">
-                        <div class="card-header bg-light">
+                        <div class="card-header text-white" style="background-color: var(--prolink-blue);">
                             <div class="d-flex justify-content-between">
                                 <div>
                                     <strong>{{ seguimiento.usuario_soporte.nombre }}</strong>
-                                    <span class="badge bg-info">Soporte</span>
+                                    <span class="badge"
+                                          style="background-color: var(--prolink-orange);">Soporte</span>
                                 </div>
-                                <small class="text-muted">{{ seguimiento.fecha_creacion|datetime }}</small>
+                                <small>{{ seguimiento.fecha_creacion|datetime }}</small>
                             </div>
                         </div>
                         <div class="card-body">
-                            <h6 class="card-title">{{ seguimiento.titulo_nota }}</h6>
-                            <p class="card-text text-break" style="white-space: pre-wrap;">{{ seguimiento.descripcion_nota }}</p>
-                            
+
+                            <h6>{{ seguimiento.titulo_nota }}</h6>
+                            <p class="text-break" style="white-space: pre-wrap;">{{ seguimiento.descripcion_nota }}</p>
+
                             {% if seguimiento.adjunto_nota_url %}
                                 <div class="mt-2">
                                     <a href="{{ url_for('static', filename=seguimiento.adjunto_nota_url) }}" target="_blank">
-                                        <img src="{{ url_for('static', filename=seguimiento.adjunto_nota_url) }}" 
-                                             class="img-fluid rounded shadow-sm" 
-                                             style="max-height: 300px;" 
-                                             alt="Adjunto del seguimiento">
+                                        <img src="{{ url_for('static', filename=seguimiento.adjunto_nota_url) }}"
+                                             class="img-fluid rounded shadow-sm"
+                                             style="max-height: 300px;">
                                     </a>
                                 </div>
                             {% endif %}
@@ -91,34 +93,40 @@
                 {% endfor %}
             {% endif %}
 
-            <!-- Formulario de Seguimiento (Solo Admin) -->
+            <!-- Formulario de Seguimiento (ADMIN) -->
             {% if current_user.es_admin() and form_seguimiento %}
                 <div class="card shadow border-primary mb-4">
-                    <div class="card-header bg-primary text-white">
+                    <div class="card-header text-white" style="background-color: var(--prolink-blue);">
                         <h5 class="mb-0"><i class="bi bi-plus-circle"></i> Agregar Seguimiento</h5>
                     </div>
+
                     <div class="card-body">
-                        <form method="POST" action="{{ url_for('tickets.agregar_seguimiento', ticket_id=ticket.id_ticket) }}" enctype="multipart/form-data" novalidate>
+
+                        <form method="POST" action="{{ url_for('tickets.agregar_seguimiento', ticket_id=ticket.id_ticket) }}"
+                              enctype="multipart/form-data" novalidate>
+
                             {{ form_seguimiento.hidden_tag() }}
-                            
+
                             <div class="mb-3">
                                 {{ form_seguimiento.titulo_nota.label(class="form-label") }}
-                                {{ form_seguimiento.titulo_nota(class="form-control", placeholder="Título de la nota") }}
+                                {{ form_seguimiento.titulo_nota(class="form-control") }}
                             </div>
-                            
+
                             <div class="mb-3">
                                 {{ form_seguimiento.descripcion_nota.label(class="form-label") }}
-                                {{ form_seguimiento.descripcion_nota(class="form-control", placeholder="Describe el seguimiento realizado...") }}
+                                {{ form_seguimiento.descripcion_nota(class="form-control") }}
                             </div>
-                            
+
                             <div class="mb-3">
                                 {{ form_seguimiento.adjunto.label(class="form-label") }}
                                 {{ form_seguimiento.adjunto(class="form-control") }}
                             </div>
-                            
+
                             <div class="d-grid">
-                                {{ form_seguimiento.submit(class="btn btn-primary") }}
+                                {{ form_seguimiento.submit(class="btn text-white",
+                                    style="background-color: var(--prolink-orange);") }}
                             </div>
+
                         </form>
                     </div>
                 </div>
@@ -127,50 +135,53 @@
 
         <!-- Sidebar -->
         <div class="col-lg-4">
-            <!-- Info del Ticket -->
+
             <div class="card shadow mb-3">
-                <div class="card-header bg-light">
+                <div class="card-header text-white"
+                     style="background-color: var(--prolink-blue);">
                     <h6 class="mb-0"><i class="bi bi-info-circle"></i> Información</h6>
                 </div>
+
                 <div class="card-body">
                     <dl class="row mb-0">
                         <dt class="col-sm-5">Estado:</dt>
-                        <dd class="col-sm-7">
-                            <span class="badge bg-{{ ticket.estado|estado_badge }}">{{ ticket.estado }}</span>
-                        </dd>
-                        
+                        <dd class="col-sm-7"><span class="badge bg-{{ ticket.estado|estado_badge }}">{{ ticket.estado }}</span></dd>
+
                         <dt class="col-sm-5">Ticket ID:</dt>
                         <dd class="col-sm-7">#{{ ticket.id_ticket }}</dd>
-                        
+
                         <dt class="col-sm-5">Seguimientos:</dt>
                         <dd class="col-sm-7">{{ seguimientos|length }}</dd>
-                        
+
                         <dt class="col-sm-5">Creado:</dt>
                         <dd class="col-sm-7">{{ ticket.fecha_creacion|datetime('%d/%m/%Y') }}</dd>
-                        
+
                         <dt class="col-sm-5">Actualizado:</dt>
                         <dd class="col-sm-7">{{ ticket.fecha_actualizacion|fecha_relativa }}</dd>
                     </dl>
                 </div>
             </div>
 
-            <!-- Cambiar Estado (Solo Admin) -->
+            <!-- Cambiar Estado -->
             {% if current_user.es_admin() and form_estado %}
                 <div class="card shadow border-warning">
-                    <div class="card-header bg-warning">
+                    <div class="card-header text-white" style="background-color: var(--prolink-orange);">
                         <h6 class="mb-0"><i class="bi bi-arrow-repeat"></i> Cambiar Estado</h6>
                     </div>
+
                     <div class="card-body">
                         <form method="POST" action="{{ url_for('tickets.cambiar_estado', ticket_id=ticket.id_ticket) }}">
                             {{ form_estado.hidden_tag() }}
-                            
+
                             <div class="mb-3">
                                 {{ form_estado.estado(class="form-select") }}
                             </div>
-                            
+
                             <div class="d-grid">
-                                {{ form_estado.submit(class="btn btn-warning") }}
+                                {{ form_estado.submit(class="btn text-white",
+                                    style="background-color: var(--prolink-orange);") }}
                             </div>
+
                         </form>
                     </div>
                 </div>

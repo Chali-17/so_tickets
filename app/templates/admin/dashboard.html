@@ -4,21 +4,29 @@
 
 {% block content %}
 <div class="container-fluid">
-    <h2 class="mb-4"><i class="bi bi-speedometer2"></i> Dashboard Administrativo</h2>
+
+    <h2 class="mb-4" style="color: var(--prolink-blue);">
+        <i class="bi bi-speedometer2"></i> Dashboard Administrativo
+    </h2>
 
     <!-- Estadísticas de Tickets -->
     <div class="row g-3 mb-4">
+
+        <!-- Total Tickets -->
         <div class="col-md-3">
-            <div class="card bg-light shadow">
+            <div class="card shadow" style="border-top: 4px solid var(--prolink-blue);">
                 <div class="card-body text-center">
-                    <i class="bi bi-ticket-perforated" style="font-size: 2rem;"></i>
+                    <i class="bi bi-ticket-perforated" style="font-size: 2rem; color: var(--prolink-blue);"></i>
                     <h2 class="mt-2 mb-0">{{ estadisticas.Total }}</h2>
                     <p class="text-muted mb-0">Total Tickets</p>
                 </div>
             </div>
         </div>
+
+        <!-- Sin Iniciar -->
         <div class="col-md-3">
-            <div class="card bg-secondary text-white shadow">
+            <div class="card text-white shadow"
+                 style="background: #8A8A8A; border-top: 4px solid var(--prolink-orange);">
                 <div class="card-body text-center">
                     <i class="bi bi-hourglass" style="font-size: 2rem;"></i>
                     <h2 class="mt-2 mb-0">{{ estadisticas['Sin Iniciar'] }}</h2>
@@ -26,8 +34,11 @@
                 </div>
             </div>
         </div>
+
+        <!-- En Proceso -->
         <div class="col-md-3">
-            <div class="card bg-primary text-white shadow">
+            <div class="card text-white shadow"
+                 style="background: var(--prolink-blue); border-top: 4px solid var(--prolink-orange);">
                 <div class="card-body text-center">
                     <i class="bi bi-gear-fill" style="font-size: 2rem;"></i>
                     <h2 class="mt-2 mb-0">{{ estadisticas['En Proceso'] }}</h2>
@@ -35,8 +46,11 @@
                 </div>
             </div>
         </div>
+
+        <!-- Finalizados -->
         <div class="col-md-3">
-            <div class="card bg-success text-white shadow">
+            <div class="card text-white shadow"
+                 style="background: var(--prolink-orange); border-top: 4px solid var(--prolink-blue);">
                 <div class="card-body text-center">
                     <i class="bi bi-check-circle-fill" style="font-size: 2rem;"></i>
                     <h2 class="mt-2 mb-0">{{ estadisticas['Finalizado'] }}</h2>
@@ -48,28 +62,34 @@
 
     <!-- Estadísticas de Usuarios -->
     <div class="row g-3 mb-4">
+
+        <!-- Total Usuarios -->
         <div class="col-md-4">
-            <div class="card border-primary shadow-sm">
+            <div class="card shadow-sm" style="border-top: 4px solid var(--prolink-blue);">
                 <div class="card-body text-center">
-                    <i class="bi bi-people-fill text-primary" style="font-size: 2rem;"></i>
+                    <i class="bi bi-people-fill" style="font-size: 2rem; color: var(--prolink-blue);"></i>
                     <h3 class="mt-2 mb-0">{{ total_usuarios }}</h3>
                     <p class="text-muted mb-0">Total Usuarios</p>
                 </div>
             </div>
         </div>
+
+        <!-- Clientes -->
         <div class="col-md-4">
-            <div class="card border-info shadow-sm">
+            <div class="card shadow-sm" style="border-top: 4px solid var(--prolink-orange);">
                 <div class="card-body text-center">
-                    <i class="bi bi-person-fill text-info" style="font-size: 2rem;"></i>
+                    <i class="bi bi-person-fill" style="font-size: 2rem; color: var(--prolink-orange);"></i>
                     <h3 class="mt-2 mb-0">{{ total_clientes }}</h3>
                     <p class="text-muted mb-0">Clientes</p>
                 </div>
             </div>
         </div>
+
+        <!-- Administradores -->
         <div class="col-md-4">
-            <div class="card border-warning shadow-sm">
+            <div class="card shadow-sm" style="border-top: 4px solid #8A8A8A;">
                 <div class="card-body text-center">
-                    <i class="bi bi-shield-fill text-warning" style="font-size: 2rem;"></i>
+                    <i class="bi bi-shield-fill" style="font-size: 2rem; color: #8A8A8A;"></i>
                     <h3 class="mt-2 mb-0">{{ total_admins }}</h3>
                     <p class="text-muted mb-0">Administradores</p>
                 </div>
@@ -78,21 +98,27 @@
     </div>
 
     <div class="row">
-        <!-- Tickets Sin Iniciar -->
+
+        <!-- TICKETS SIN INICIAR -->
         <div class="col-md-6 mb-4">
             <div class="card shadow">
-                <div class="card-header bg-secondary text-white">
+                <div class="card-header text-white"
+                     style="background: #8A8A8A;">
                     <h5 class="mb-0"><i class="bi bi-hourglass"></i> Tickets Sin Iniciar</h5>
                 </div>
+
                 <div class="card-body p-0">
                     {% if tickets_sin_iniciar %}
                         <div class="list-group list-group-flush">
                             {% for ticket in tickets_sin_iniciar %}
-                                <a href="{{ url_for('tickets.ver_ticket', ticket_id=ticket.id_ticket) }}" class="list-group-item list-group-item-action">
+                                <a href="{{ url_for('tickets.ver_ticket', ticket_id=ticket.id_ticket) }}" 
+                                   class="list-group-item list-group-item-action">
+                                    
                                     <div class="d-flex justify-content-between">
                                         <strong>#{{ ticket.id_ticket }}</strong>
                                         <small class="text-muted">{{ ticket.fecha_creacion|fecha_relativa }}</small>
                                     </div>
+
                                     <p class="mb-0">{{ ticket.titulo|truncar(60) }}</p>
                                     <small class="text-muted">{{ ticket.creador.nombre }}</small>
                                 </a>
@@ -105,21 +131,26 @@
             </div>
         </div>
 
-        <!-- Tickets En Proceso -->
+        <!-- TICKETS EN PROCESO -->
         <div class="col-md-6 mb-4">
             <div class="card shadow">
-                <div class="card-header bg-primary text-white">
+                <div class="card-header text-white"
+                     style="background: var(--prolink-blue);">
                     <h5 class="mb-0"><i class="bi bi-gear-fill"></i> Tickets En Proceso</h5>
                 </div>
+
                 <div class="card-body p-0">
                     {% if tickets_en_proceso %}
                         <div class="list-group list-group-flush">
                             {% for ticket in tickets_en_proceso %}
-                                <a href="{{ url_for('tickets.ver_ticket', ticket_id=ticket.id_ticket) }}" class="list-group-item list-group-item-action">
+                                <a href="{{ url_for('tickets.ver_ticket', ticket_id=ticket.id_ticket) }}" 
+                                   class="list-group-item list-group-item-action">
+
                                     <div class="d-flex justify-content-between">
                                         <strong>#{{ ticket.id_ticket }}</strong>
                                         <small class="text-muted">{{ ticket.fecha_actualizacion|fecha_relativa }}</small>
                                     </div>
+
                                     <p class="mb-0">{{ ticket.titulo|truncar(60) }}</p>
                                     <small class="text-muted">{{ ticket.creador.nombre }}</small>
                                 </a>
@@ -131,33 +162,45 @@
                 </div>
             </div>
         </div>
+
     </div>
 
-    <!-- Accesos Rápidos -->
+    <!-- ACCESOS RÁPIDOS -->
     <div class="row">
         <div class="col-12">
             <div class="card shadow">
-                <div class="card-header bg-light">
-                    <h5 class="mb-0"><i class="bi bi-lightning-fill"></i> Accesos Rápidos</h5>
+                <div class="card-header" style="background: var(--prolink-orange); color: white;">
+                    <h5 class="mb-0">
+                        <i class="bi bi-lightning-fill"></i> Accesos Rápidos
+                    </h5>
                 </div>
+
                 <div class="card-body">
+
                     <div class="d-grid gap-2 d-md-flex">
-                        <a href="{{ url_for('tickets.todos_tickets') }}" class="btn btn-outline-primary">
+
+                        <a href="{{ url_for('tickets.todos_tickets') }}" class="btn prolink-btn">
                             <i class="bi bi-list-task"></i> Ver Todos los Tickets
                         </a>
-                        <a href="{{ url_for('admin.usuarios') }}" class="btn btn-outline-info">
+
+                        <a href="{{ url_for('admin.usuarios') }}" class="btn btn-outline-prolink">
                             <i class="bi bi-people"></i> Gestionar Usuarios
                         </a>
-                        <a href="{{ url_for('admin.crear_usuario') }}" class="btn btn-outline-success">
+
+                        <a href="{{ url_for('admin.crear_usuario') }}" class="btn btn-outline-prolink-orange">
                             <i class="bi bi-person-plus"></i> Crear Usuario
                         </a>
-                        <a href="{{ url_for('admin.reportes') }}" class="btn btn-outline-warning">
+
+                        <a href="{{ url_for('admin.reportes') }}" class="btn btn-outline-prolink-secondary">
                             <i class="bi bi-graph-up"></i> Ver Reportes
                         </a>
+
                     </div>
+
                 </div>
             </div>
         </div>
     </div>
+
 </div>
 {% endblock %}

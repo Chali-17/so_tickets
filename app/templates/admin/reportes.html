@@ -8,52 +8,63 @@
 
     <!-- Resumen General -->
     <div class="row g-3 mb-4">
+
+        <!-- Total Tickets (AZUL PROLINK) -->
         <div class="col-md-3">
-            <div class="card bg-primary text-white shadow">
+            <div class="card text-white shadow" style="background-color:#003F86;">
                 <div class="card-body text-center">
                     <h2>{{ estadisticas.Total }}</h2>
                     <p class="mb-0">Total Tickets</p>
                 </div>
             </div>
         </div>
+
+        <!-- Sin Iniciar (GRIS PROLINK) -->
         <div class="col-md-3">
-            <div class="card bg-secondary text-white shadow">
+            <div class="card text-white shadow" style="background-color:#6C757D;">
                 <div class="card-body text-center">
                     <h2>{{ estadisticas['Sin Iniciar'] }}</h2>
                     <p class="mb-0">Sin Iniciar</p>
                 </div>
             </div>
         </div>
+
+        <!-- En Proceso (AZUL CLARO) -->
         <div class="col-md-3">
-            <div class="card bg-info text-white shadow">
+            <div class="card text-white shadow" style="background-color:#00C2FF;">
                 <div class="card-body text-center">
                     <h2>{{ estadisticas['En Proceso'] }}</h2>
                     <p class="mb-0">En Proceso</p>
                 </div>
             </div>
         </div>
+
+        <!-- Finalizado (NARANJA PROLINK, NO VERDE) -->
         <div class="col-md-3">
-            <div class="card bg-success text-white shadow">
+            <div class="card text-white shadow" style="background-color:#F38A00;">
                 <div class="card-body text-center">
                     <h2>{{ estadisticas['Finalizado'] }}</h2>
                     <p class="mb-0">Finalizados</p>
                 </div>
             </div>
         </div>
+
     </div>
 
     <div class="row">
-        <!-- Top Usuarios -->
+
+        <!-- Top Usuarios (TÍTULO AZUL PROLINK) -->
         <div class="col-lg-6 mb-4">
             <div class="card shadow">
-                <div class="card-header bg-light">
+                <div class="card-header text-white" style="background-color:#003F86;">
                     <h5 class="mb-0"><i class="bi bi-trophy"></i> Top 10 Usuarios con Más Tickets</h5>
                 </div>
+
                 <div class="card-body">
                     {% if usuarios_top %}
                         <div class="table-responsive">
                             <table class="table table-sm">
-                                <thead>
+                                <thead style="background-color:#6C757D;color:white;">
                                     <tr>
                                         <th>#</th>
                                         <th>Usuario</th>
@@ -67,7 +78,14 @@
                                             <td>{{ loop.index }}</td>
                                             <td>{{ usuario.nombre }}</td>
                                             <td>{{ usuario.email }}</td>
-                                            <td><span class="badge bg-primary">{{ usuario.total_tickets }}</span></td>
+
+                                            <!-- Badge con NARANJA PROLINK -->
+                                            <td>
+                                                <span class="badge" style="background-color:#F38A00;">
+                                                    {{ usuario.total_tickets }}
+                                                </span>
+                                            </td>
+
                                         </tr>
                                     {% endfor %}
                                 </tbody>
@@ -80,17 +98,18 @@
             </div>
         </div>
 
-        <!-- Tickets por Mes -->
+        <!-- Tickets por Mes (TÍTULO NARANJA PROLINK) -->
         <div class="col-lg-6 mb-4">
             <div class="card shadow">
-                <div class="card-header bg-light">
+                <div class="card-header text-white" style="background-color:#F38A00;">
                     <h5 class="mb-0"><i class="bi bi-calendar3"></i> Tickets por Mes (Últimos 6 meses)</h5>
                 </div>
+
                 <div class="card-body">
                     {% if tickets_por_mes %}
                         <div class="table-responsive">
                             <table class="table table-sm">
-                                <thead>
+                                <thead style="background-color:#6C757D;color:white;">
                                     <tr>
                                         <th>Año</th>
                                         <th>Mes</th>
@@ -102,7 +121,14 @@
                                         <tr>
                                             <td>{{ registro.año|int }}</td>
                                             <td>{{ registro.mes|int }}</td>
-                                            <td><span class="badge bg-info">{{ registro.total }}</span></td>
+
+                                            <!-- Badge con AZUL CLARO -->
+                                            <td>
+                                                <span class="badge" style="background-color:#00C2FF;">
+                                                    {{ registro.total }}
+                                                </span>
+                                            </td>
+
                                         </tr>
                                     {% endfor %}
                                 </tbody>
@@ -112,6 +138,7 @@
                         <p class="text-muted">No hay datos disponibles</p>
                     {% endif %}
                 </div>
+
             </div>
         </div>
     </div>

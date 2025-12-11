@@ -7,12 +7,12 @@ from flask_login import current_user
 
 main_bp = Blueprint('main', __name__)
 
-
 @main_bp.route('/')
 def index():
     """
     Página de inicio
-    Redirige según el tipo de usuario
+    Si no está autenticado ➜ enviar al login
+    Si está autenticado     ➜ enviar a dashboard según su rol
     """
     if current_user.is_authenticated:
         if current_user.es_admin():
@@ -20,10 +20,6 @@ def index():
         else:
             return render_template('main/index.html', es_admin=False)
     
-    return render_template('main/index.html', es_admin=False)
-
-
-@main_bp.route('/acerca')
-def acerca():
-    """Página informativa sobre el sistema"""
-    return render_template('main/acerca.html')
+    # Si NO está autenticado, envía al login
+    from flask import redirect, url_for
+    return redirect(url_for('auth.login'))
