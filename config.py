@@ -33,6 +33,17 @@ class Config:
     SESSION_COOKIE_SECURE = os.environ.get('SESSION_COOKIE_SECURE', 'True') == 'True'
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = 'Lax'
+
+    # Email Configuration (Flask-Mail)
+    MAIL_SERVER = os.environ.get('MAIL_HOST', 'smtp.gmail.com')
+    MAIL_PORT = int(os.environ.get('MAIL_PORT', 587))
+    MAIL_USE_TLS = os.environ.get('MAIL_ENCRYPTION', 'tls') == 'tls'
+    MAIL_USE_SSL = os.environ.get('MAIL_ENCRYPTION', 'tls') == 'ssl'
+    MAIL_USERNAME = os.environ.get('MAIL_USERNAME', '')
+    MAIL_PASSWORD = os.environ.get('MAIL_PASSWORD', '')
+    MAIL_FROM_NAME = os.environ.get('MAIL_FROM_NAME', 'Sistema de Tickets')
+    MAIL_FROM_ADDRESS = os.environ.get('MAIL_FROM_ADDRESS', 'sistema@ejemplo.com')
+    MAIL_DEFAULT_SENDER = (MAIL_FROM_NAME, MAIL_FROM_ADDRESS)
     
     # CSRF Protection
     WTF_CSRF_ENABLED = True
@@ -49,6 +60,8 @@ class DevelopmentConfig(Config):
     """Configuración para desarrollo"""
     DEBUG = True
     SQLALCHEMY_ECHO = False
+    # En desarrollo usamos HTTP, desactivar cookie segura
+    SESSION_COOKIE_SECURE = False
 
 
 class ProductionConfig(Config):
@@ -77,3 +90,6 @@ config = {
     'testing': TestingConfig,
     'default': DevelopmentConfig
 }
+
+
+# Email Configuration (legacy constants unused)

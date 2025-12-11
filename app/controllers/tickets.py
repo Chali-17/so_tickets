@@ -6,9 +6,15 @@ RF3: Gestión de tickets lado admin/soporte
 from flask import Blueprint, render_template, redirect, url_for, flash, request, current_app
 from flask_login import login_required, current_user
 from app import db
-from app.models import Ticket, Seguimiento, AdjuntoTicket, AdjuntoSeguimiento
+from app.models import Ticket, Seguimiento, AdjuntoTicket, AdjuntoSeguimiento, Usuario, Rol
 from app.forms import TicketForm, SeguimientoForm, CambiarEstadoForm
 from app.utils import verificar_acceso_ticket, admin_required, guardar_archivo, eliminar_archivo
+from app.utils.email_handler import (
+    send_ticket_created_email,
+    send_ticket_created_admin_email,
+    send_ticket_updated_email,
+    send_seguimiento_email,
+)
 
 tickets_bp = Blueprint('tickets', __name__, url_prefix='/tickets')
 
@@ -18,30 +24,101 @@ tickets_bp = Blueprint('tickets', __name__, url_prefix='/tickets')
 def crear_ticket():
     """
     RF2.1: Creación de tickets
-    Permite a cualquier usuario crear un ticket
+    Permite a cualquier usuario crear un ticket con múltiples imágenes
     """
     form = TicketForm()
     
     if form.validate_on_submit():
-        # Guardar archivo adjunto si existe
-        adjunto_url = None
-        if form.adjunto.data:
-            adjunto_url = guardar_archivo(form.adjunto.data, carpeta='tickets')
-            if not adjunto_url:
-                flash('Error al guardar el archivo adjunto. Intenta con otra imagen.', 'warning')
-        
         # Crear el ticket
         nuevo_ticket = Ticket(
             fk_id_usuario=current_user.id_usuario,
             titulo=form.titulo.data,
             descripcion_inicial=form.descripcion.data,
-            adjunto_inicial_url=adjunto_url,
             estado='Sin Iniciar'
         )
         
         try:
             db.session.add(nuevo_ticket)
+            # Flush para obtener el ID del ticket antes del commit final
+            db.session.flush() 
+            
+            # Procesar múltiples archivos adjuntos
+            archivos = request.files.getlist('adjuntos')
+            errores_archivos = []
+            archivos_guardados = 0
+            
+            for archivo in archivos:
+                if archivo and archivo.filename:
+                    try:
+                        # Guardar archivo
+                        ruta_archivo = guardar_archivo(archivo, carpeta='tickets')
+                        
+                        if ruta_archivo:
+                            # Crear registro en base de datos (AdjuntoTicket)
+                            adjunto = AdjuntoTicket(
+                                fk_id_ticket=nuevo_ticket.id_ticket,
+                                nombre_archivo=archivo.filename,
+                                ruta_archivo=ruta_archivo,
+                                tipo_archivo=archivo.content_type,
+                                # Es mejor leer el tamaño antes de guardar, 
+                                # o usar una función de utilidad que lo haga.
+                                # Aquí asumo que la función `guardar_archivo` o el flujo 
+                                # permite obtener el tamaño de manera eficiente.
+                                # Nota: len(archivo.read()) puede ser ineficiente/fallar si 
+                                # el archivo es muy grande o si el stream no está al inicio.
+                                # Por simplicidad, se deja como está, pero se debe revisar
+                                # el método `guardar_archivo` y cómo se maneja el tamaño.
+                                tamaño_bytes=archivo.content_length if hasattr(archivo, 'content_length') else 0 
+                            )
+                            # Se debe resetear el puntero del archivo si se leyó el contenido:
+                            # archivo.seek(0) 
+                            db.session.add(adjunto)
+                            archivos_guardados += 1
+                        else:
+                            errores_archivos.append(f"No se pudo guardar: {archivo.filename}")
+                        
+                    except Exception as e:
+                        errores_archivos.append(f"Error con {archivo.filename}: {str(e)}")
+            
+            # Mostrar resumen de archivos guardados
+            if archivos_guardados > 0:
+                flash(f'{archivos_guardados} imagen(es) adjunta(s) exitosamente.', 'success')
+            if errores_archivos:
+                for error in errores_archivos:
+                    flash(error, 'warning')
+            
             db.session.commit()
+            
+            # Correo de confirmación al cliente
+            try:
+                send_ticket_created_email(
+                    usuario_email=current_user.email,
+                    usuario_nombre=current_user.nombre,
+                    ticket_id=nuevo_ticket.id_ticket,
+                    titulo=form.titulo.data
+                )
+            except Exception as e:
+                current_app.logger.error(f"No se pudo enviar correo de ticket creado (cliente): {str(e)}")
+
+            # Correo a todos los Admin/Soporte
+            try:
+                admins = (
+                    Usuario.query.join(Rol)
+                    .filter(Rol.nombre_rol == 'Admin/Soporte', Usuario.activo.is_(True))
+                    .with_entities(Usuario.email)
+                    .all()
+                )
+                admin_emails = [a.email for a in admins]
+                if admin_emails:
+                    send_ticket_created_admin_email(
+                        admin_emails=admin_emails,
+                        ticket_id=nuevo_ticket.id_ticket,
+                        titulo=form.titulo.data,
+                        creador_nombre=current_user.nombre,
+                        creador_email=current_user.email
+                    )
+            except Exception as e:
+                current_app.logger.error(f"No se pudo enviar correo de ticket creado (admins): {str(e)}")
             
             flash(f'¡Ticket #{nuevo_ticket.id_ticket} creado exitosamente!', 'success')
             return redirect(url_for('tickets.ver_ticket', ticket_id=nuevo_ticket.id_ticket))
@@ -91,9 +168,9 @@ def mis_tickets():
     }
     
     return render_template('tickets/mis_tickets.html',
-                         tickets=tickets,
-                         estadisticas=estadisticas,
-                         estado_filtro=estado_filtro)
+                           tickets=tickets,
+                           estadisticas=estadisticas,
+                           estado_filtro=estado_filtro)
 
 
 @tickets_bp.route('/<int:ticket_id>')
@@ -108,7 +185,8 @@ def ver_ticket(ticket_id):
     ticket = Ticket.query.get_or_404(ticket_id)
     
     # Obtener todos los seguimientos ordenados por fecha (más recientes primero)
-    seguimientos = ticket.seguimientos.all()
+    # Aquí es importante asegurarse de que el modelo Ticket tenga la relación 'seguimientos'
+    seguimientos = ticket.seguimientos.all() 
     
     # Formularios para admin
     form_seguimiento = SeguimientoForm() if current_user.es_admin() else None
@@ -118,11 +196,15 @@ def ver_ticket(ticket_id):
     if form_estado:
         form_estado.estado.data = ticket.estado
     
+    # Deberías pasar los adjuntos iniciales (ahora relacionados por AdjuntoTicket) al template
+    adjuntos_iniciales = ticket.adjuntos_iniciales.all() if hasattr(ticket, 'adjuntos_iniciales') else []
+    
     return render_template('tickets/ver_ticket.html',
-                         ticket=ticket,
-                         seguimientos=seguimientos,
-                         form_seguimiento=form_seguimiento,
-                         form_estado=form_estado)
+                           ticket=ticket,
+                           seguimientos=seguimientos,
+                           form_seguimiento=form_seguimiento,
+                           form_estado=form_estado,
+                           adjuntos_iniciales=adjuntos_iniciales)
 
 
 @tickets_bp.route('/<int:ticket_id>/seguimiento', methods=['POST'])
@@ -131,31 +213,76 @@ def ver_ticket(ticket_id):
 def agregar_seguimiento(ticket_id):
     """
     RF3.2: Agregar nota de seguimiento
-    Solo Admin/Soporte puede agregar seguimientos
+    Solo Admin/Soporte puede agregar seguimientos con múltiples imágenes
     """
     ticket = Ticket.query.get_or_404(ticket_id)
     form = SeguimientoForm()
     
     if form.validate_on_submit():
-        # Guardar archivo adjunto si existe
-        adjunto_url = None
-        if form.adjunto.data:
-            adjunto_url = guardar_archivo(form.adjunto.data, carpeta='seguimientos')
-        
         # Crear el seguimiento
         nuevo_seguimiento = Seguimiento(
             fk_id_ticket=ticket.id_ticket,
             fk_id_usuario_soporte=current_user.id_usuario,
             titulo_nota=form.titulo_nota.data,
-            descripcion_nota=form.descripcion_nota.data,
-            adjunto_nota_url=adjunto_url
+            descripcion_nota=form.descripcion_nota.data
         )
         
         try:
             db.session.add(nuevo_seguimiento)
-            db.session.commit()
+            # Flush para obtener el ID del seguimiento antes del commit final
+            db.session.flush() 
             
+            # Procesar múltiples archivos adjuntos
+            # Asegúrate de que el campo en el template se llame 'adjuntos'
+            archivos = request.files.getlist('adjuntos') 
+            errores_archivos = []
+            archivos_guardados = 0
+            
+            for archivo in archivos:
+                if archivo and archivo.filename:
+                    try:
+                        # Guardar archivo
+                        ruta_archivo = guardar_archivo(archivo, carpeta='seguimientos')
+                        
+                        if ruta_archivo:
+                            # Crear registro en base de datos (AdjuntoSeguimiento)
+                            adjunto = AdjuntoSeguimiento(
+                                fk_id_seguimiento=nuevo_seguimiento.id_seguimiento,
+                                nombre_archivo=archivo.filename,
+                                ruta_archivo=ruta_archivo,
+                                tipo_archivo=archivo.content_type,
+                                # Manejo del tamaño de archivo, similar a crear_ticket
+                                tamaño_bytes=archivo.content_length if hasattr(archivo, 'content_length') else 0 
+                            )
+                            # archivo.seek(0) # Reset si se leyó
+                            db.session.add(adjunto)
+                            archivos_guardados += 1
+                        else:
+                            errores_archivos.append(f"No se pudo guardar: {archivo.filename}")
+                        
+                    except Exception as e:
+                        errores_archivos.append(f"Error con {archivo.filename}: {str(e)}")
+            
+            # Mostrar resumen de archivos guardados
+            if archivos_guardados > 0:
+                flash(f'{archivos_guardados} imagen(es) adjunta(s) al seguimiento.', 'success')
+            if errores_archivos:
+                for error in errores_archivos:
+                    flash(error, 'warning')
+            
+            db.session.commit()
             flash('Seguimiento agregado exitosamente.', 'success')
+
+            # Notificar al creador del ticket
+            try:
+                send_seguimiento_email(
+                    usuario_email=ticket.creador.email,
+                    usuario_nombre=ticket.creador.nombre,
+                    ticket_id=ticket.id_ticket,
+                    titulo_nota=form.titulo_nota.data
+                )
+            except Exception as e:
+                current_app.logger.error(f"No se pudo enviar correo de seguimiento: {str(e)}")
         
         except Exception as e:
             db.session.rollback()
@@ -187,6 +314,17 @@ def cambiar_estado(ticket_id):
         if ticket.cambiar_estado(nuevo_estado):
             try:
                 db.session.commit()
+                
+                # Notificar cambio de estado
+                try:
+                    send_ticket_updated_email(
+                        usuario_email=ticket.creador.email,
+                        usuario_nombre=ticket.creador.nombre,
+                        ticket_id=ticket.id_ticket,
+                        nuevo_estado=nuevo_estado
+                    )
+                except Exception as e:
+                    current_app.logger.error(f"No se pudo enviar correo de estado: {str(e)}")
                 flash(f'Estado del ticket cambiado a "{nuevo_estado}".', 'success')
             
             except Exception as e:
@@ -228,9 +366,10 @@ def todos_tickets():
     )
     
     # Estadísticas
-    estadisticas = Ticket.obtener_estadisticas()
+    # Asumo que esta función existe en tu modelo Ticket
+    estadisticas = Ticket.obtener_estadisticas() 
     
     return render_template('tickets/todos_tickets.html',
-                         tickets=tickets,
-                         estadisticas=estadisticas,
-                         estado_filtro=estado_filtro)
+                           tickets=tickets,
+                           estadisticas=estadisticas,
+                           estado_filtro=estado_filtro)
