@@ -134,6 +134,9 @@ class Ticket(db.Model):
     seguimientos = db.relationship('Seguimiento', backref='ticket',
                                    lazy='dynamic', cascade='all, delete-orphan',
                                    order_by='Seguimiento.fecha_creacion.desc()')
+    adjuntos = db.relationship('AdjuntoTicket', backref='ticket',
+                              lazy='dynamic', cascade='all, delete-orphan',
+                              order_by='AdjuntoTicket.fecha_carga.desc()')
     
     # Estados válidos
     ESTADOS_VALIDOS = ['Sin Iniciar', 'En Proceso', 'Finalizado', 'Cancelado']
@@ -209,6 +212,11 @@ class Seguimiento(db.Model):
     adjunto_nota_url = db.Column(db.String(255), nullable=True)
     fecha_creacion = db.Column(db.DateTime, default=datetime.utcnow)
     
+    # Relación con adjuntos
+    adjuntos = db.relationship('AdjuntoSeguimiento', backref='seguimiento',
+                              lazy='dynamic', cascade='all, delete-orphan',
+                              order_by='AdjuntoSeguimiento.fecha_carga.desc()')
+    
     def __repr__(self):
         return f'<Seguimiento {self.id_seguimiento}: {self.titulo_nota[:30]}>'
     
@@ -227,3 +235,59 @@ class Seguimiento(db.Model):
             return f'hace {minutos} minuto(s)'
         else:
             return 'hace unos segundos'
+
+
+class AdjuntoTicket(db.Model):
+    """
+    Modelo para adjuntos múltiples de tickets
+    RF2.1: Carga de múltiples imágenes en tickets
+    """
+    __tablename__ = 'adjuntos_tickets'
+    
+    id_adjunto = db.Column(db.Integer, primary_key=True)
+    fk_id_ticket = db.Column(db.Integer, db.ForeignKey('tickets.id_ticket'), nullable=False)
+    nombre_archivo = db.Column(db.String(255), nullable=False)
+    ruta_archivo = db.Column(db.String(255), nullable=False)
+    tipo_archivo = db.Column(db.String(50), nullable=False)  # image/png, image/jpeg, etc
+    tamaño_bytes = db.Column(db.Integer, nullable=False)
+    fecha_carga = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    def __repr__(self):
+        return f'<AdjuntoTicket {self.id_adjunto}: {self.nombre_archivo}>'
+    
+    @property
+    def tamaño_legible(self):
+        """Convierte bytes a formato legible"""
+        for unidad in ['B', 'KB', 'MB']:
+            if self.tamaño_bytes < 1024:
+                return f'{self.tamaño_bytes:.1f}{unidad}'
+            self.tamaño_bytes /= 1024
+        return f'{self.tamaño_bytes:.1f}GB'
+
+
+class AdjuntoSeguimiento(db.Model):
+    """
+    Modelo para adjuntos múltiples de seguimientos
+    RF3.2: Carga de múltiples imágenes en seguimientos
+    """
+    __tablename__ = 'adjuntos_seguimientos'
+    
+    id_adjunto = db.Column(db.Integer, primary_key=True)
+    fk_id_seguimiento = db.Column(db.Integer, db.ForeignKey('seguimientos.id_seguimiento'), nullable=False)
+    nombre_archivo = db.Column(db.String(255), nullable=False)
+    ruta_archivo = db.Column(db.String(255), nullable=False)
+    tipo_archivo = db.Column(db.String(50), nullable=False)
+    tamaño_bytes = db.Column(db.Integer, nullable=False)
+    fecha_carga = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    def __repr__(self):
+        return f'<AdjuntoSeguimiento {self.id_adjunto}: {self.nombre_archivo}>'
+    
+    @property
+    def tamaño_legible(self):
+        """Convierte bytes a formato legible"""
+        for unidad in ['B', 'KB', 'MB']:
+            if self.tamaño_bytes < 1024:
+                return f'{self.tamaño_bytes:.1f}{unidad}'
+            self.tamaño_bytes /= 1024
+        return f'{self.tamaño_bytes:.1f}GB'

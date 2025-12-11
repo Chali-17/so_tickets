@@ -36,7 +36,8 @@
                     <form method="POST" 
                           action="{{ url_for('tickets.crear_ticket') }}" 
                           enctype="multipart/form-data" 
-                          novalidate>
+                          novalidate
+                          id="ticketForm">
 
                         {{ form.hidden_tag() }}
 
@@ -63,18 +64,31 @@
                             {% endif %}
                         </div>
 
-                        <!-- Adjunto -->
+                        <!-- Adjuntos Múltiples -->
                         <div class="mb-4">
-                            {{ form.adjunto.label(class="form-label fw-bold") }}
-                            {{ form.adjunto(class="form-control" + (" is-invalid" if form.adjunto.errors else "")) }}
-                            {% if form.adjunto.errors %}
-                                <div class="invalid-feedback">
-                                    {% for error in form.adjunto.errors %}{{ error }}{% endfor %}
+                            {{ form.adjuntos.label(class="form-label fw-bold") }}
+                            
+                            <!-- Drop Zone -->
+                            <div class="border border-2 border-dashed rounded p-4 text-center" 
+                                 id="dropZone" 
+                                 style="background-color: #f8f9fa; cursor: pointer; transition: all 0.3s;">
+                                <i class="bi bi-cloud-arrow-up" style="font-size: 3rem; color: var(--prolink-blue);"></i>
+                                <p class="mt-2 mb-1 fw-bold">Arrastra imágenes aquí o haz clic para seleccionar</p>
+                                <small class="text-muted">PNG, JPG, JPEG, GIF (Máx. 16MB por imagen)</small>
+                            </div>
+                            
+                            {{ form.adjuntos(id="fileInput", class="d-none") }}
+                            
+                            {% if form.adjuntos.errors %}
+                                <div class="alert alert-danger mt-2">
+                                    {% for error in form.adjuntos.errors %}{{ error }}{% endfor %}
                                 </div>
                             {% endif %}
-                            <small class="text-muted">
-                                <i class="bi bi-info-circle"></i> Formatos permitidos: PNG, JPG, JPEG, GIF (Máx. 16MB)
-                            </small>
+                        </div>
+
+                        <!-- Vista Previa de Imágenes -->
+                        <div id="previewContainer" class="mb-4">
+                            <div id="imagePreview" class="row g-2"></div>
                         </div>
 
                         <!-- Botones -->
@@ -93,4 +107,139 @@
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const imagePreview = document.getElementById('imagePreview');
+    
+    // Hacer el drop zone clickeable
+    dropZone.addEventListener('click', () => fileInput.click());
+    
+    // Drag and drop
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.style.backgroundColor = '#e7f3ff';
+        dropZone.style.borderColor = 'var(--prolink-blue)';
+    });
+    
+    dropZone.addEventListener('dragleave', () => {
+        dropZone.style.backgroundColor = '#f8f9fa';
+        dropZone.style.borderColor = '#dee2e6';
+    });
+    
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.style.backgroundColor = '#f8f9fa';
+        dropZone.style.borderColor = '#dee2e6';
+        
+        const files = e.dataTransfer.files;
+        fileInput.files = files;
+        updatePreview();
+    });
+    
+    // Cuando se seleccionan archivos
+    fileInput.addEventListener('change', updatePreview);
+    
+    function updatePreview() {
+        imagePreview.innerHTML = '';
+        const files = fileInput.files;
+        
+        if (files.length === 0) {
+            document.getElementById('previewContainer').style.display = 'none';
+            return;
+        }
+        
+        document.getElementById('previewContainer').style.display = 'block';
+        
+        Array.from(files).forEach((file, index) => {
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                
+                reader.onload = (e) => {
+                    const col = document.createElement('div');
+                    col.className = 'col-sm-6 col-md-4 col-lg-3';
+                    
+                    col.innerHTML = `
+                        <div class="card position-relative overflow-hidden">
+                            <img src="${e.target.result}" class="card-img-top" style="height: 150px; object-fit: cover;">
+                            <div class="card-body p-2">
+                                <small class="text-truncate" title="${file.name}">${file.name}</small>
+                                <small class="text-muted d-block">${(file.size / 1024).toFixed(2)} KB</small>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-1" 
+                                    onclick="removeImage(this, ${index})">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                    
+                    imagePreview.appendChild(col);
+                };
+                
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+});
+
+function removeImage(button, index) {
+    const fileInput = document.getElementById('fileInput');
+    const dataTransfer = new DataTransfer();
+    
+    Array.from(fileInput.files).forEach((file, i) => {
+        if (i !== index) {
+            dataTransfer.items.add(file);
+        }
+    });
+    
+    fileInput.files = dataTransfer.files;
+    
+    // Actualizar vista previa
+    const updatePreview = function() {
+        const imagePreview = document.getElementById('imagePreview');
+        imagePreview.innerHTML = '';
+        const files = fileInput.files;
+        
+        if (files.length === 0) {
+            document.getElementById('previewContainer').style.display = 'none';
+            return;
+        }
+        
+        document.getElementById('previewContainer').style.display = 'block';
+        
+        Array.from(files).forEach((file, idx) => {
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                
+                reader.onload = (e) => {
+                    const col = document.createElement('div');
+                    col.className = 'col-sm-6 col-md-4 col-lg-3';
+                    
+                    col.innerHTML = `
+                        <div class="card position-relative overflow-hidden">
+                            <img src="${e.target.result}" class="card-img-top" style="height: 150px; object-fit: cover;">
+                            <div class="card-body p-2">
+                                <small class="text-truncate" title="${file.name}">${file.name}</small>
+                                <small class="text-muted d-block">${(file.size / 1024).toFixed(2)} KB</small>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-1" 
+                                    onclick="removeImage(this, ${idx})">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                    
+                    imagePreview.appendChild(col);
+                };
+                
+                reader.readAsDataURL(file);
+            }
+        });
+    };
+    
+    updatePreview();
+}
+</script>
 {% endblock %}

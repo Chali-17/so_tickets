@@ -6,7 +6,7 @@ RF3: Gestión de tickets lado admin/soporte
 from flask import Blueprint, render_template, redirect, url_for, flash, request, current_app
 from flask_login import login_required, current_user
 from app import db
-from app.models import Ticket, Seguimiento
+from app.models import Ticket, Seguimiento, AdjuntoTicket, AdjuntoSeguimiento
 from app.forms import TicketForm, SeguimientoForm, CambiarEstadoForm
 from app.utils import verificar_acceso_ticket, admin_required, guardar_archivo, eliminar_archivo
 

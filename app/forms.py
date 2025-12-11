@@ -87,7 +87,7 @@ class CrearUsuarioForm(FlaskForm):
 class TicketForm(FlaskForm):
     """
     Formulario para crear tickets
-    RF2.1: Creación de tickets con título, descripción e imágenes
+    RF2.1: Creación de tickets con título, descripción e imágenes múltiples
     """
     titulo = StringField('Título del Inconveniente', validators=[
         DataRequired(message='El título es requerido'),
@@ -97,7 +97,9 @@ class TicketForm(FlaskForm):
         DataRequired(message='La descripción es requerida'),
         Length(min=10, message='La descripción debe tener al menos 10 caracteres')
     ], render_kw={'rows': 5})
-    adjunto = FileField('Adjuntar Imagen (Opcional)', validators=[
+    adjuntos = FileField('Adjuntar Imágenes (Opcional - Múltiples)', 
+                         render_kw={'multiple': True},
+                         validators=[
         FileAllowed(['png', 'jpg', 'jpeg', 'gif'], 'Solo se permiten imágenes (PNG, JPG, JPEG, GIF)')
     ])
     submit = SubmitField('Crear Ticket')
@@ -106,7 +108,7 @@ class TicketForm(FlaskForm):
 class SeguimientoForm(FlaskForm):
     """
     Formulario para crear seguimientos
-    RF3.2: Notas de seguimiento con título, descripción e imágenes
+    RF3.2: Notas de seguimiento con título, descripción e imágenes múltiples
     """
     titulo_nota = StringField('Título de la Nota', validators=[
         DataRequired(message='El título es requerido'),
@@ -116,8 +118,10 @@ class SeguimientoForm(FlaskForm):
         DataRequired(message='La descripción es requerida'),
         Length(min=10, message='La descripción debe tener al menos 10 caracteres')
     ], render_kw={'rows': 4})
-    adjunto = FileField('Adjuntar Imagen (Opcional)', validators=[
-        FileAllowed(['png', 'jpg', 'jpeg', 'gif'], 'Solo se permiten imágenes')
+    adjuntos = FileField('Adjuntar Imágenes (Opcional - Múltiples)', 
+                         render_kw={'multiple': True},
+                         validators=[
+        FileAllowed(['png', 'jpg', 'jpeg', 'gif'], 'Solo se permiten imágenes (PNG, JPG, JPEG, GIF)')
     ])
     submit = SubmitField('Agregar Seguimiento')
 

@@ -45,14 +45,43 @@
                     <h5>Descripción:</h5>
                     <p class="text-break" style="white-space: pre-wrap;">{{ ticket.descripcion_inicial }}</p>
 
-                    {% if ticket.adjunto_inicial_url %}
-                        <div class="mt-3">
-                            <h6>Adjunto:</h6>
-                            <a href="{{ url_for('static', filename=ticket.adjunto_inicial_url) }}" target="_blank">
-                                <img src="{{ url_for('static', filename=ticket.adjunto_inicial_url) }}"
-                                     class="img-fluid rounded shadow-sm"
-                                     style="max-height: 400px;">
-                            </a>
+                    <!-- Galería de Adjuntos -->
+                    {% if ticket.adjuntos.all() %}
+                        <div class="mt-4">
+                            <h6 class="mb-3"><i class="bi bi-image"></i> Imágenes Adjuntas ({{ ticket.adjuntos.count() }})</h6>
+                            <div class="row g-2">
+                                {% for adjunto in ticket.adjuntos.all() %}
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="card h-100 position-relative overflow-hidden" style="cursor: pointer;" data-bs-toggle="modal" data-bs-target="#imagenModal{{ adjunto.id_adjunto }}">
+                                            <img src="{{ url_for('static', filename=adjunto.ruta_archivo) }}" 
+                                                 class="card-img-top" 
+                                                 style="height: 150px; object-fit: cover;">
+                                            <div class="card-body p-2">
+                                                <small class="text-truncate d-block" title="{{ adjunto.nombre_archivo }}">{{ adjunto.nombre_archivo }}</small>
+                                                <small class="text-muted">{{ adjunto.tamaño_legible }}</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Modal para imagen ampliada -->
+                                    <div class="modal fade" id="imagenModal{{ adjunto.id_adjunto }}" tabindex="-1">
+                                        <div class="modal-dialog modal-lg modal-dialog-centered">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title">{{ adjunto.nombre_archivo }}</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <div class="modal-body text-center">
+                                                    <img src="{{ url_for('static', filename=adjunto.ruta_archivo) }}" class="img-fluid">
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <small class="text-muted">{{ adjunto.tamaño_legible }} • Subido: {{ adjunto.fecha_carga|datetime }}</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
                         </div>
                     {% endif %}
                 </div>
@@ -79,13 +108,39 @@
                             <h6>{{ seguimiento.titulo_nota }}</h6>
                             <p class="text-break" style="white-space: pre-wrap;">{{ seguimiento.descripcion_nota }}</p>
 
-                            {% if seguimiento.adjunto_nota_url %}
-                                <div class="mt-2">
-                                    <a href="{{ url_for('static', filename=seguimiento.adjunto_nota_url) }}" target="_blank">
-                                        <img src="{{ url_for('static', filename=seguimiento.adjunto_nota_url) }}"
-                                             class="img-fluid rounded shadow-sm"
-                                             style="max-height: 300px;">
-                                    </a>
+                            <!-- Galería de Adjuntos del Seguimiento -->
+                            {% if seguimiento.adjuntos.all() %}
+                                <div class="mt-3">
+                                    <small class="text-muted d-block mb-2"><i class="bi bi-image"></i> {{ seguimiento.adjuntos.count() }} imagen(es)</small>
+                                    <div class="row g-2">
+                                        {% for adjunto in seguimiento.adjuntos.all() %}
+                                            <div class="col-sm-6 col-md-4">
+                                                <div class="card position-relative overflow-hidden" style="cursor: pointer; height: 120px;" data-bs-toggle="modal" data-bs-target="#seguimientoImagenModal{{ adjunto.id_adjunto }}">
+                                                    <img src="{{ url_for('static', filename=adjunto.ruta_archivo) }}" 
+                                                         class="card-img-top" 
+                                                         style="height: 100%; object-fit: cover;">
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Modal para imagen ampliada -->
+                                            <div class="modal fade" id="seguimientoImagenModal{{ adjunto.id_adjunto }}" tabindex="-1">
+                                                <div class="modal-dialog modal-lg modal-dialog-centered">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title">{{ adjunto.nombre_archivo }}</h5>
+                                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                        </div>
+                                                        <div class="modal-body text-center">
+                                                            <img src="{{ url_for('static', filename=adjunto.ruta_archivo) }}" class="img-fluid">
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <small class="text-muted">{{ adjunto.tamaño_legible }} • {{ adjunto.fecha_carga|datetime }}</small>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
                                 </div>
                             {% endif %}
                         </div>
@@ -118,8 +173,19 @@
                             </div>
 
                             <div class="mb-3">
-                                {{ form_seguimiento.adjunto.label(class="form-label") }}
-                                {{ form_seguimiento.adjunto(class="form-control") }}
+                                {{ form_seguimiento.adjuntos.label(class="form-label") }}
+                                
+                                <!-- Drop Zone para Seguimientos -->
+                                <div class="border border-2 border-dashed rounded p-3 text-center mb-2" 
+                                     id="dropZoneSeguimiento" 
+                                     style="background-color: #f8f9fa; cursor: pointer; transition: all 0.3s;">
+                                    <small style="font-size: 0.85rem;"><i class="bi bi-cloud-arrow-up"></i> Arrastra imágenes o haz clic</small>
+                                </div>
+                                
+                                {{ form_seguimiento.adjuntos(id="fileInputSeguimiento", class="d-none") }}
+                                
+                                <!-- Vista previa de seguimiento -->
+                                <div id="previewSeguimiento" class="row g-2" style="display: none;"></div>
                             </div>
 
                             <div class="d-grid">
@@ -189,4 +255,126 @@
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Configurar drag-drop para formulario de seguimiento
+    const dropZoneSeg = document.getElementById('dropZoneSeguimiento');
+    const fileInputSeg = document.getElementById('fileInputSeguimiento');
+    const previewSeg = document.getElementById('previewSeguimiento');
+    
+    if (dropZoneSeg && fileInputSeg) {
+        dropZoneSeg.addEventListener('click', () => fileInputSeg.click());
+        
+        dropZoneSeg.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZoneSeg.style.backgroundColor = '#e7f3ff';
+            dropZoneSeg.style.borderColor = 'var(--prolink-blue)';
+        });
+        
+        dropZoneSeg.addEventListener('dragleave', () => {
+            dropZoneSeg.style.backgroundColor = '#f8f9fa';
+            dropZoneSeg.style.borderColor = '#dee2e6';
+        });
+        
+        dropZoneSeg.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZoneSeg.style.backgroundColor = '#f8f9fa';
+            dropZoneSeg.style.borderColor = '#dee2e6';
+            
+            const files = e.dataTransfer.files;
+            fileInputSeg.files = files;
+            updatePreviewSeguimiento();
+        });
+        
+        fileInputSeg.addEventListener('change', updatePreviewSeguimiento);
+    }
+    
+    function updatePreviewSeguimiento() {
+        previewSeg.innerHTML = '';
+        const files = fileInputSeg.files;
+        
+        if (files.length === 0) {
+            previewSeg.style.display = 'none';
+            return;
+        }
+        
+        previewSeg.style.display = 'grid';
+        
+        Array.from(files).forEach((file, index) => {
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                
+                reader.onload = (e) => {
+                    const col = document.createElement('div');
+                    col.className = 'col-sm-4 col-md-3';
+                    
+                    col.innerHTML = `
+                        <div class="card position-relative" style="height: 120px;">
+                            <img src="${e.target.result}" class="card-img" style="height: 100%; object-fit: cover;">
+                            <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-1" 
+                                    onclick="removeImageSeguimiento(this, ${index})">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                    
+                    previewSeg.appendChild(col);
+                };
+                
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+});
+
+function removeImageSeguimiento(button, index) {
+    const fileInputSeg = document.getElementById('fileInputSeguimiento');
+    const dataTransfer = new DataTransfer();
+    
+    Array.from(fileInputSeg.files).forEach((file, i) => {
+        if (i !== index) {
+            dataTransfer.items.add(file);
+        }
+    });
+    
+    fileInputSeg.files = dataTransfer.files;
+    
+    const previewSeg = document.getElementById('previewSeguimiento');
+    previewSeg.innerHTML = '';
+    const files = fileInputSeg.files;
+    
+    if (files.length === 0) {
+        previewSeg.style.display = 'none';
+        return;
+    }
+    
+    previewSeg.style.display = 'grid';
+    
+    Array.from(files).forEach((file, idx) => {
+        if (file.type.startsWith('image/')) {
+            const reader = new FileReader();
+            
+            reader.onload = (e) => {
+                const col = document.createElement('div');
+                col.className = 'col-sm-4 col-md-3';
+                
+                col.innerHTML = `
+                    <div class="card position-relative" style="height: 120px;">
+                        <img src="${e.target.result}" class="card-img" style="height: 100%; object-fit: cover;">
+                        <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-1" 
+                                onclick="removeImageSeguimiento(this, ${idx})">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+                `;
+                
+                previewSeg.appendChild(col);
+            };
+            
+            reader.readAsDataURL(file);
+        }
+    });
+}
+</script>
 {% endblock %}
