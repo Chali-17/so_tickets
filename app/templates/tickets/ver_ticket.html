@@ -45,41 +45,62 @@
                     <h5>Descripción:</h5>
                     <p class="text-break" style="white-space: pre-wrap;">{{ ticket.descripcion_inicial }}</p>
 
-                    <!-- Galería de Adjuntos -->
+                    <!-- Galería de Adjuntos del Ticket -->
                     {% if ticket.adjuntos.all() %}
                         <div class="mt-4">
-                            <h6 class="mb-3"><i class="bi bi-image"></i> Imágenes Adjuntas ({{ ticket.adjuntos.count() }})</h6>
-                            <div class="row g-2">
+                            <h6 class="mb-3">
+                                <i class="bi bi-paperclip"></i>
+                                Adjuntos ({{ ticket.adjuntos.count() }})
+                            </h6>
+
+                            <div class="row g-3">
                                 {% for adjunto in ticket.adjuntos.all() %}
-                                    <div class="col-sm-6 col-md-4">
-                                        <div class="card h-100 position-relative overflow-hidden" style="cursor: pointer;" data-bs-toggle="modal" data-bs-target="#imagenModal{{ adjunto.id_adjunto }}">
-                                            <img src="{{ url_for('static', filename=adjunto.ruta_archivo) }}" 
-                                                 class="card-img-top" 
-                                                 style="height: 150px; object-fit: cover;">
-                                            <div class="card-body p-2">
-                                                <small class="text-truncate d-block" title="{{ adjunto.nombre_archivo }}">{{ adjunto.nombre_archivo }}</small>
-                                                <small class="text-muted">{{ adjunto.tamaño_legible }}</small>
-                                            </div>
-                                        </div>
+                                <div class="col-md-4">
+                                    <div class="card p-2 h-100">
+
+                                        <!-- IMAGEN -->
+                                        {% if adjunto.tipo_archivo.startswith('image/') %}
+                                            <img src="{{ url_for('static', filename='uploads/' ~ adjunto.ruta_archivo) }}"
+                                                 class="img-fluid rounded"
+                                                 style="max-height:200px; object-fit:cover;"
+                                                 alt="{{ adjunto.nombre_archivo }}">
+
+                                        <!-- PDF -->
+                                        {% elif adjunto.tipo_archivo == 'application/pdf' %}
+                                            <a href="{{ url_for('static', filename='uploads/' ~ adjunto.ruta_archivo) }}"
+                                               target="_blank"
+                                               class="btn btn-outline-danger w-100 h-100 d-flex flex-column align-items-center justify-content-center">
+                                                <i class="bi bi-file-earmark-pdf fs-1"></i>
+                                                <span class="mt-2">Ver PDF</span>
+                                            </a>
+
+                                        <!-- VIDEO -->
+                                        {% elif adjunto.tipo_archivo.startswith('video/') %}
+                                            <video controls class="w-100 rounded" style="max-height:200px;">
+                                                <source src="{{ url_for('static', filename='uploads/' ~ adjunto.ruta_archivo) }}"
+                                                        type="{{ adjunto.tipo_archivo }}">
+                                                Tu navegador no soporta video.
+                                            </video>
+
+                                        <!-- OTROS ARCHIVOS -->
+                                        {% else %}
+                                            <a href="{{ url_for('static', filename='uploads/' ~ adjunto.ruta_archivo) }}"
+                                               target="_blank"
+                                               class="btn btn-outline-secondary w-100 h-100 d-flex flex-column align-items-center justify-content-center">
+                                                <i class="bi bi-download fs-1"></i>
+                                                <span class="mt-2">Descargar</span>
+                                            </a>
+                                        {% endif %}
+
+                                        <small class="text-muted d-block mt-2 text-truncate">
+                                            {{ adjunto.nombre_archivo }}
+                                        </small>
+                                        <small class="text-muted">
+                                            {{ adjunto.tamaño_legible }}
+                                        </small>
+
                                     </div>
-                                    
-                                    <!-- Modal para imagen ampliada -->
-                                    <div class="modal fade" id="imagenModal{{ adjunto.id_adjunto }}" tabindex="-1">
-                                        <div class="modal-dialog modal-lg modal-dialog-centered">
-                                            <div class="modal-content">
-                                                <div class="modal-header">
-                                                    <h5 class="modal-title">{{ adjunto.nombre_archivo }}</h5>
-                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                                </div>
-                                                <div class="modal-body text-center">
-                                                    <img src="{{ url_for('static', filename=adjunto.ruta_archivo) }}" class="img-fluid">
-                                                </div>
-                                                <div class="modal-footer">
-                                                    <small class="text-muted">{{ adjunto.tamaño_legible }} • Subido: {{ adjunto.fecha_carga|datetime }}</small>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
+                                </div>
                                 {% endfor %}
                             </div>
                         </div>
@@ -111,34 +132,59 @@
                             <!-- Galería de Adjuntos del Seguimiento -->
                             {% if seguimiento.adjuntos.all() %}
                                 <div class="mt-3">
-                                    <small class="text-muted d-block mb-2"><i class="bi bi-image"></i> {{ seguimiento.adjuntos.count() }} imagen(es)</small>
-                                    <div class="row g-2">
+                                    <h6 class="mb-3">
+                                        <i class="bi bi-paperclip"></i>
+                                        Adjuntos ({{ seguimiento.adjuntos.count() }})
+                                    </h6>
+
+                                    <div class="row g-3">
                                         {% for adjunto in seguimiento.adjuntos.all() %}
-                                            <div class="col-sm-6 col-md-4">
-                                                <div class="card position-relative overflow-hidden" style="cursor: pointer; height: 120px;" data-bs-toggle="modal" data-bs-target="#seguimientoImagenModal{{ adjunto.id_adjunto }}">
-                                                    <img src="{{ url_for('static', filename=adjunto.ruta_archivo) }}" 
-                                                         class="card-img-top" 
-                                                         style="height: 100%; object-fit: cover;">
-                                                </div>
+                                        <div class="col-md-4">
+                                            <div class="card p-2 h-100">
+
+                                                <!-- IMAGEN -->
+                                                {% if adjunto.tipo_archivo.startswith('image/') %}
+                                                    <img src="{{ url_for('static', filename='uploads/' ~ adjunto.ruta_archivo) }}"
+                                                         class="img-fluid rounded"
+                                                         style="max-height:200px; object-fit:cover;"
+                                                         alt="{{ adjunto.nombre_archivo }}">
+
+                                                <!-- PDF -->
+                                                {% elif adjunto.tipo_archivo == 'application/pdf' %}
+                                                    <a href="{{ url_for('static', filename='uploads/' ~ adjunto.ruta_archivo) }}"
+                                                       target="_blank"
+                                                       class="btn btn-outline-danger w-100 h-100 d-flex flex-column align-items-center justify-content-center">
+                                                        <i class="bi bi-file-earmark-pdf fs-1"></i>
+                                                        <span class="mt-2">Ver PDF</span>
+                                                    </a>
+
+                                                <!-- VIDEO -->
+                                                {% elif adjunto.tipo_archivo.startswith('video/') %}
+                                                    <video controls class="w-100 rounded" style="max-height:150px;">
+                                                        <source src="{{ url_for('static', filename='uploads/' ~ adjunto.ruta_archivo) }}"
+                                                                type="{{ adjunto.tipo_archivo }}">
+                                                        Tu navegador no soporta video.
+                                                    </video>
+
+                                                <!-- OTROS ARCHIVOS -->
+                                                {% else %}
+                                                    <a href="{{ url_for('static', filename='uploads/' ~ adjunto.ruta_archivo) }}"
+                                                       target="_blank"
+                                                       class="btn btn-outline-secondary w-100 h-100 d-flex flex-column align-items-center justify-content-center">
+                                                        <i class="bi bi-download fs-1"></i>
+                                                        <span class="mt-2">Descargar</span>
+                                                    </a>
+                                                {% endif %}
+
+                                                <small class="text-muted d-block mt-2 text-truncate">
+                                                    {{ adjunto.nombre_archivo }}
+                                                </small>
+                                                <small class="text-muted">
+                                                    {{ adjunto.tamaño_legible }}
+                                                </small>
+
                                             </div>
-                                            
-                                            <!-- Modal para imagen ampliada -->
-                                            <div class="modal fade" id="seguimientoImagenModal{{ adjunto.id_adjunto }}" tabindex="-1">
-                                                <div class="modal-dialog modal-lg modal-dialog-centered">
-                                                    <div class="modal-content">
-                                                        <div class="modal-header">
-                                                            <h5 class="modal-title">{{ adjunto.nombre_archivo }}</h5>
-                                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                                        </div>
-                                                        <div class="modal-body text-center">
-                                                            <img src="{{ url_for('static', filename=adjunto.ruta_archivo) }}" class="img-fluid">
-                                                        </div>
-                                                        <div class="modal-footer">
-                                                            <small class="text-muted">{{ adjunto.tamaño_legible }} • {{ adjunto.fecha_carga|datetime }}</small>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
+                                        </div>
                                         {% endfor %}
                                     </div>
                                 </div>
@@ -173,19 +219,40 @@
                             </div>
 
                             <div class="mb-3">
-                                {{ form_seguimiento.adjuntos.label(class="form-label") }}
+                                <label class="form-label">Adjuntar Archivos (Múltiples archivos permitidos)</label>
                                 
                                 <!-- Drop Zone para Seguimientos -->
-                                <div class="border border-2 border-dashed rounded p-3 text-center mb-2" 
+                                <div class="border border-2 border-dashed rounded p-4 text-center mb-2" 
                                      id="dropZoneSeguimiento" 
                                      style="background-color: #f8f9fa; cursor: pointer; transition: all 0.3s;">
-                                    <small style="font-size: 0.85rem;"><i class="bi bi-cloud-arrow-up"></i> Arrastra imágenes o haz clic</small>
+                                    <i class="bi bi-cloud-arrow-up" style="font-size: 2rem; color: #6c757d;"></i>
+                                    <p class="mt-2 mb-1">
+                                        <strong>Arrastra y suelta archivos aquí</strong>
+                                    </p>
+                                    <p class="text-muted mb-0" style="font-size: 0.9rem;">
+                                        o haz clic para seleccionar archivos
+                                    </p>
                                 </div>
                                 
-                                {{ form_seguimiento.adjuntos(id="fileInputSeguimiento", class="d-none") }}
+                                {{ form_seguimiento.adjuntos(
+                                    id="fileInputSeguimiento", 
+                                    class="d-none",
+                                    multiple="multiple",
+                                    accept=".png,.jpg,.jpeg,.gif,.pdf,.mp4,.avi,.mov,.webm"
+                                ) }}
+                                
+                                <!-- Contador de archivos -->
+                                <div id="fileCounter" class="text-muted mb-2" style="display: none;">
+                                    <i class="bi bi-files"></i> <span id="fileCount">0</span> archivo(s) seleccionado(s)
+                                </div>
                                 
                                 <!-- Vista previa de seguimiento -->
-                                <div id="previewSeguimiento" class="row g-2" style="display: none;"></div>
+                                <div id="previewSeguimiento" class="row g-2 mt-2" style="display: none;"></div>
+                                
+                                <!-- Información de archivos permitidos -->
+                                <small class="text-muted mt-1 d-block">
+                                    <i class="bi bi-info-circle"></i> Formatos permitidos: Imágenes (JPG, PNG, GIF), PDF, Videos (MP4, AVI, MOV, WEBM). Tamaño máximo por archivo: 10MB
+                                </small>
                             </div>
 
                             <div class="d-grid">
@@ -257,13 +324,22 @@
 </div>
 
 <script>
+// Variable global para almacenar los archivos seleccionados
+let selectedFiles = [];
+
 document.addEventListener('DOMContentLoaded', function() {
     // Configurar drag-drop para formulario de seguimiento
     const dropZoneSeg = document.getElementById('dropZoneSeguimiento');
     const fileInputSeg = document.getElementById('fileInputSeguimiento');
     const previewSeg = document.getElementById('previewSeguimiento');
+    const fileCounter = document.getElementById('fileCounter');
+    const fileCountSpan = document.getElementById('fileCount');
     
     if (dropZoneSeg && fileInputSeg) {
+        // Permitir múltiples archivos
+        fileInputSeg.setAttribute('multiple', 'multiple');
+        
+        // Configurar eventos
         dropZoneSeg.addEventListener('click', () => fileInputSeg.click());
         
         dropZoneSeg.addEventListener('dragover', (e) => {
@@ -283,98 +359,363 @@ document.addEventListener('DOMContentLoaded', function() {
             dropZoneSeg.style.borderColor = '#dee2e6';
             
             const files = e.dataTransfer.files;
-            fileInputSeg.files = files;
-            updatePreviewSeguimiento();
+            handleFiles(files);
         });
         
-        fileInputSeg.addEventListener('change', updatePreviewSeguimiento);
+        fileInputSeg.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
     }
     
-    function updatePreviewSeguimiento() {
-        previewSeg.innerHTML = '';
-        const files = fileInputSeg.files;
+    function handleFiles(newFiles) {
+        // Convertir FileList a array
+        const newFilesArray = Array.from(newFiles);
         
-        if (files.length === 0) {
+        // Verificar duplicados por nombre y tamaño
+        const uniqueNewFiles = newFilesArray.filter(newFile => {
+            // Verificar si el archivo ya existe
+            const isDuplicate = selectedFiles.some(existingFile => 
+                existingFile.name === newFile.name && 
+                existingFile.size === newFile.size
+            );
+            
+            if (isDuplicate) {
+                alert(`El archivo "${newFile.name}" ya está seleccionado.`);
+                return false;
+            }
+            return true;
+        });
+        
+        // Agregar archivos únicos a la lista
+        selectedFiles = [...selectedFiles, ...uniqueNewFiles];
+        
+        // Actualizar el input de archivos
+        updateFileInput();
+        
+        // Actualizar vista previa y contador
+        updatePreviewAndCounter();
+    }
+    
+    function updateFileInput() {
+        // Crear un nuevo DataTransfer
+        const dataTransfer = new DataTransfer();
+        
+        // Agregar todos los archivos seleccionados
+        selectedFiles.forEach(file => {
+            dataTransfer.items.add(file);
+        });
+        
+        // Actualizar el input de archivos
+        fileInputSeg.files = dataTransfer.files;
+    }
+    
+    function updatePreviewAndCounter() {
+        // Actualizar contador
+        if (selectedFiles.length > 0) {
+            fileCounter.style.display = 'block';
+            fileCountSpan.textContent = selectedFiles.length;
+        } else {
+            fileCounter.style.display = 'none';
+        }
+        
+        // Actualizar vista previa
+        previewSeg.innerHTML = '';
+        
+        if (selectedFiles.length === 0) {
             previewSeg.style.display = 'none';
             return;
         }
         
         previewSeg.style.display = 'grid';
         
-        Array.from(files).forEach((file, index) => {
+        selectedFiles.forEach((file, index) => {
+            const col = document.createElement('div');
+            col.className = 'col-6 col-sm-4 col-md-3';
+            
+            // Determinar el tipo de archivo
+            let fileType = 'other';
             if (file.type.startsWith('image/')) {
+                fileType = 'image';
+            } else if (file.type === 'application/pdf') {
+                fileType = 'pdf';
+            } else if (file.type.startsWith('video/')) {
+                fileType = 'video';
+            }
+            
+            // Crear vista previa según el tipo de archivo
+            if (fileType === 'image') {
                 const reader = new FileReader();
-                
                 reader.onload = (e) => {
-                    const col = document.createElement('div');
-                    col.className = 'col-sm-4 col-md-3';
-                    
                     col.innerHTML = `
-                        <div class="card position-relative" style="height: 120px;">
-                            <img src="${e.target.result}" class="card-img" style="height: 100%; object-fit: cover;">
+                        <div class="card position-relative border-primary" style="height: 140px;">
+                            <img src="${e.target.result}" 
+                                 class="card-img-top h-100" 
+                                 style="object-fit: cover;"
+                                 alt="${file.name}">
                             <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-1" 
-                                    onclick="removeImageSeguimiento(this, ${index})">
+                                    onclick="removeFileSeguimiento(${index})">
                                 <i class="bi bi-trash"></i>
                             </button>
+                            <div class="position-absolute bottom-0 start-0 p-1 w-100" style="background: rgba(0,0,0,0.7);">
+                                <small class="text-white text-truncate d-block">${file.name}</small>
+                                <small class="text-white-50">${formatBytes(file.size)}</small>
+                            </div>
                         </div>
                     `;
-                    
-                    previewSeg.appendChild(col);
                 };
-                
                 reader.readAsDataURL(file);
+            } else if (fileType === 'pdf') {
+                col.innerHTML = `
+                    <div class="card position-relative border-danger" style="height: 140px;">
+                        <div class="card-body d-flex flex-column align-items-center justify-content-center text-center">
+                            <i class="bi bi-file-earmark-pdf text-danger" style="font-size: 2.5rem;"></i>
+                            <small class="text-danger fw-bold mt-2">PDF</small>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-1" 
+                                onclick="removeFileSeguimiento(${index})">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                        <div class="position-absolute bottom-0 start-0 p-1 w-100" style="background: rgba(0,0,0,0.7);">
+                            <small class="text-white text-truncate d-block">${file.name}</small>
+                            <small class="text-white-50">${formatBytes(file.size)}</small>
+                        </div>
+                    </div>
+                `;
+            } else if (fileType === 'video') {
+                col.innerHTML = `
+                    <div class="card position-relative border-warning" style="height: 140px;">
+                        <div class="card-body d-flex flex-column align-items-center justify-content-center text-center">
+                            <i class="bi bi-file-earmark-play text-warning" style="font-size: 2.5rem;"></i>
+                            <small class="text-warning fw-bold mt-2">VIDEO</small>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-1" 
+                                onclick="removeFileSeguimiento(${index})">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                        <div class="position-absolute bottom-0 start-0 p-1 w-100" style="background: rgba(0,0,0,0.7);">
+                            <small class="text-white text-truncate d-block">${file.name}</small>
+                            <small class="text-white-50">${formatBytes(file.size)}</small>
+                        </div>
+                    </div>
+                `;
+            } else {
+                col.innerHTML = `
+                    <div class="card position-relative" style="height: 140px;">
+                        <div class="card-body d-flex flex-column align-items-center justify-content-center text-center">
+                            <i class="bi bi-file-earmark" style="font-size: 2.5rem;"></i>
+                            <small class="text-muted fw-bold mt-2">ARCHIVO</small>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-1" 
+                                onclick="removeFileSeguimiento(${index})">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                        <div class="position-absolute bottom-0 start-0 p-1 w-100" style="background: rgba(0,0,0,0.7);">
+                            <small class="text-white text-truncate d-block">${file.name}</small>
+                            <small class="text-white-50">${formatBytes(file.size)}</small>
+                        </div>
+                    </div>
+                `;
             }
+            
+            previewSeg.appendChild(col);
         });
     }
 });
 
-function removeImageSeguimiento(button, index) {
+// Función global para eliminar archivos
+function removeFileSeguimiento(index) {
+    // Eliminar el archivo del array selectedFiles
+    selectedFiles = selectedFiles.filter((_, i) => i !== index);
+    
+    // Actualizar el input de archivos
     const fileInputSeg = document.getElementById('fileInputSeguimiento');
     const dataTransfer = new DataTransfer();
     
-    Array.from(fileInputSeg.files).forEach((file, i) => {
-        if (i !== index) {
-            dataTransfer.items.add(file);
-        }
+    // Agregar los archivos restantes
+    selectedFiles.forEach(file => {
+        dataTransfer.items.add(file);
     });
     
+    // Actualizar el input
     fileInputSeg.files = dataTransfer.files;
     
+    // Actualizar la vista
+    updatePreviewFromInput();
+}
+
+// Función para actualizar vista previa desde el input
+function updatePreviewFromInput() {
+    const fileInputSeg = document.getElementById('fileInputSeguimiento');
     const previewSeg = document.getElementById('previewSeguimiento');
-    previewSeg.innerHTML = '';
-    const files = fileInputSeg.files;
+    const fileCounter = document.getElementById('fileCounter');
+    const fileCountSpan = document.getElementById('fileCount');
     
-    if (files.length === 0) {
+    // Actualizar contador
+    if (selectedFiles.length > 0) {
+        fileCounter.style.display = 'block';
+        fileCountSpan.textContent = selectedFiles.length;
+    } else {
+        fileCounter.style.display = 'none';
+    }
+    
+    // Actualizar vista previa
+    previewSeg.innerHTML = '';
+    
+    if (selectedFiles.length === 0) {
         previewSeg.style.display = 'none';
         return;
     }
     
     previewSeg.style.display = 'grid';
     
-    Array.from(files).forEach((file, idx) => {
+    selectedFiles.forEach((file, index) => {
+        const col = document.createElement('div');
+        col.className = 'col-6 col-sm-4 col-md-3';
+        
+        // Determinar el tipo de archivo
+        let fileType = 'other';
         if (file.type.startsWith('image/')) {
+            fileType = 'image';
+        } else if (file.type === 'application/pdf') {
+            fileType = 'pdf';
+        } else if (file.type.startsWith('video/')) {
+            fileType = 'video';
+        }
+        
+        // Crear vista previa según el tipo de archivo
+        if (fileType === 'image') {
             const reader = new FileReader();
-            
             reader.onload = (e) => {
-                const col = document.createElement('div');
-                col.className = 'col-sm-4 col-md-3';
-                
                 col.innerHTML = `
-                    <div class="card position-relative" style="height: 120px;">
-                        <img src="${e.target.result}" class="card-img" style="height: 100%; object-fit: cover;">
+                    <div class="card position-relative border-primary" style="height: 140px;">
+                        <img src="${e.target.result}" 
+                             class="card-img-top h-100" 
+                             style="object-fit: cover;"
+                             alt="${file.name}">
                         <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-1" 
-                                onclick="removeImageSeguimiento(this, ${idx})">
+                                onclick="removeFileSeguimiento(${index})">
                             <i class="bi bi-trash"></i>
                         </button>
+                        <div class="position-absolute bottom-0 start-0 p-1 w-100" style="background: rgba(0,0,0,0.7);">
+                            <small class="text-white text-truncate d-block">${file.name}</small>
+                            <small class="text-white-50">${formatBytes(file.size)}</small>
+                        </div>
                     </div>
                 `;
-                
-                previewSeg.appendChild(col);
             };
-            
             reader.readAsDataURL(file);
+        } else if (fileType === 'pdf') {
+            col.innerHTML = `
+                <div class="card position-relative border-danger" style="height: 140px;">
+                    <div class="card-body d-flex flex-column align-items-center justify-content-center text-center">
+                        <i class="bi bi-file-earmark-pdf text-danger" style="font-size: 2.5rem;"></i>
+                        <small class="text-danger fw-bold mt-2">PDF</small>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-1" 
+                            onclick="removeFileSeguimiento(${index})">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                    <div class="position-absolute bottom-0 start-0 p-1 w-100" style="background: rgba(0,0,0,0.7);">
+                        <small class="text-white text-truncate d-block">${file.name}</small>
+                        <small class="text-white-50">${formatBytes(file.size)}</small>
+                    </div>
+                </div>
+            `;
+        } else if (fileType === 'video') {
+            col.innerHTML = `
+                <div class="card position-relative border-warning" style="height: 140px;">
+                    <div class="card-body d-flex flex-column align-items-center justify-content-center text-center">
+                        <i class="bi bi-file-earmark-play text-warning" style="font-size: 2.5rem;"></i>
+                        <small class="text-warning fw-bold mt-2">VIDEO</small>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-1" 
+                            onclick="removeFileSeguimiento(${index})">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                    <div class="position-absolute bottom-0 start-0 p-1 w-100" style="background: rgba(0,0,0,0.7);">
+                        <small class="text-white text-truncate d-block">${file.name}</small>
+                        <small class="text-white-50">${formatBytes(file.size)}</small>
+                    </div>
+                </div>
+            `;
         }
+        
+        previewSeg.appendChild(col);
     });
 }
+
+// Función global para formatear bytes
+function formatBytes(bytes, decimals = 2) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const dm = decimals < 0 ? 0 : decimals;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+}
 </script>
+
+<!-- Modal para imágenes -->
+<div class="modal fade" id="imageModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="imageModalLabel">Vista previa de imagen</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="modalImage" src="" class="img-fluid" alt="Imagen ampliada">
+                <p id="imageFileName" class="mt-2 text-muted"></p>
+            </div>
+            <div class="modal-footer">
+                <a id="downloadLink" href="#" class="btn btn-primary" download>
+                    <i class="bi bi-download"></i> Descargar
+                </a>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Modal para imágenes
+document.addEventListener('DOMContentLoaded', function() {
+    const imageModal = new bootstrap.Modal(document.getElementById('imageModal'));
+    const modalImage = document.getElementById('modalImage');
+    const imageFileName = document.getElementById('imageFileName');
+    const downloadLink = document.getElementById('downloadLink');
+    
+    // Hacer clic en imágenes para abrir modal
+    document.querySelectorAll('.card img.img-fluid').forEach(img => {
+        img.style.cursor = 'pointer';
+        img.addEventListener('click', function() {
+            const imgSrc = this.src;
+            const imgAlt = this.alt || 'Imagen';
+            
+            modalImage.src = imgSrc;
+            imageFileName.textContent = imgAlt;
+            downloadLink.href = imgSrc;
+            downloadLink.download = imgAlt;
+            
+            imageModal.show();
+        });
+    });
+    
+    // Hacer clic en videos para abrir en nueva pestaña
+    document.querySelectorAll('video').forEach(video => {
+        video.style.cursor = 'pointer';
+        video.addEventListener('click', function() {
+            const source = this.querySelector('source');
+            if (source) {
+                window.open(source.src, '_blank');
+            }
+        });
+    });
+    
+    // PDF - ya se abren en nueva pestaña, no necesita cambios
+});
+</script>
+
+
+
 {% endblock %}
