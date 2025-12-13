@@ -23,10 +23,10 @@ class Config:
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ECHO = False
     
-    # Upload Configuration
-    UPLOAD_FOLDER = os.path.join(basedir, 'app', 'static', 'uploads')
+    # Upload Configuration - CORREGIDO
+    UPLOAD_FOLDER = os.path.join(basedir, 'static', 'uploads')
     MAX_CONTENT_LENGTH = int(os.environ.get('MAX_CONTENT_LENGTH', 16 * 1024 * 1024))  # 16MB
-    ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif'}
+    ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'pdf', 'mp4', 'avi', 'mov', 'webm'}
     
     # Session Configuration
     PERMANENT_SESSION_LIFETIME = timedelta(hours=2)
@@ -54,6 +54,11 @@ class Config:
     
     # Timezone
     TIMEZONE = 'America/Mexico_City'
+    
+    @classmethod
+    def init_app(cls, app):
+        """Inicialización específica de la configuración"""
+        pass
 
 
 class DevelopmentConfig(Config):
@@ -62,6 +67,14 @@ class DevelopmentConfig(Config):
     SQLALCHEMY_ECHO = False
     # En desarrollo usamos HTTP, desactivar cookie segura
     SESSION_COOKIE_SECURE = False
+    
+    @classmethod
+    def init_app(cls, app):
+        """Inicialización para desarrollo"""
+        Config.init_app(app)
+        print(f"[DEV] Upload folder: {cls.UPLOAD_FOLDER}")
+        print(f"[DEV] Static folder: {app.static_folder}")
+        print(f"[DEV] Allowed extensions: {cls.ALLOWED_EXTENSIONS}")
 
 
 class ProductionConfig(Config):
@@ -69,11 +82,17 @@ class ProductionConfig(Config):
     DEBUG = False
     TESTING = False
     
-    # En producción, asegurar que SECRET_KEY esté definida
     @classmethod
     def init_app(cls, app):
+        """Inicialización para producción"""
         Config.init_app(app)
-        assert os.environ.get('SECRET_KEY'), 'SECRET_KEY must be set in production'
+        # En producción, asegurar que SECRET_KEY esté definida
+        if not os.environ.get('SECRET_KEY'):
+            raise ValueError('SECRET_KEY must be set in production')
+        
+        # Asegurar que la carpeta de uploads existe
+        if not os.path.exists(cls.UPLOAD_FOLDER):
+            os.makedirs(cls.UPLOAD_FOLDER, exist_ok=True)
 
 
 class TestingConfig(Config):
@@ -81,6 +100,7 @@ class TestingConfig(Config):
     TESTING = True
     SQLALCHEMY_DATABASE_URI = 'sqlite:///:memory:'
     WTF_CSRF_ENABLED = False
+    UPLOAD_FOLDER = os.path.join(basedir, 'tests', 'test_uploads')
 
 
 # Diccionario de configuraciones
@@ -90,6 +110,3 @@ config = {
     'testing': TestingConfig,
     'default': DevelopmentConfig
 }
-
-
-# Email Configuration (legacy constants unused)

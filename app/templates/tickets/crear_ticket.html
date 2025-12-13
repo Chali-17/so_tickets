@@ -65,26 +65,37 @@
                         </div>
 
                         <!-- Adjuntos Múltiples -->
-                        <div class="mb-4">
-                            {{ form.adjuntos.label(class="form-label fw-bold") }}
-                            
-                            <!-- Drop Zone -->
-                            <div class="border border-2 border-dashed rounded p-4 text-center" 
-                                 id="dropZone" 
-                                 style="background-color: #f8f9fa; cursor: pointer; transition: all 0.3s;">
-                                <i class="bi bi-cloud-arrow-up" style="font-size: 3rem; color: var(--prolink-blue);"></i>
-                                <p class="mt-2 mb-1 fw-bold">Arrastra imágenes aquí o haz clic para seleccionar</p>
-                                <small class="text-muted">PNG, JPG, JPEG, GIF (Máx. 16MB por imagen)</small>
-                            </div>
-                            
-                            {{ form.adjuntos(id="fileInput", class="d-none") }}
-                            
-                            {% if form.adjuntos.errors %}
-                                <div class="alert alert-danger mt-2">
-                                    {% for error in form.adjuntos.errors %}{{ error }}{% endfor %}
+                            <div class="mb-4">
+                                {{ form.adjuntos.label(class="form-label fw-bold") }}
+
+                                <!-- Drop Zone -->
+                                <div class="border border-2 border-dashed rounded p-4 text-center"
+                                    id="dropZone"
+                                    style="background-color: #f8f9fa; cursor: pointer; transition: all 0.3s;">
+                                    <i class="bi bi-cloud-arrow-up" style="font-size: 3rem; color: var(--prolink-blue);"></i>
+                                    <p class="mt-2 mb-1 fw-bold">Arrastra archivos aquí o haz clic para seleccionar</p>
+                                    <small class="text-muted">
+                                        Imágenes, PDF y Videos (MP4, WEBM, MOV – máx. 16MB)
+                                    </small>
                                 </div>
-                            {% endif %}
-                        </div>
+
+                                {{ form.adjuntos(
+                                    id="fileInput",
+                                    class="d-none",
+                                    multiple=True,
+                                    accept=".png,.jpg,.jpeg,.gif,.pdf,.mp4,.webm,.mov"
+                                ) }}
+
+                                {% if form.adjuntos.errors %}
+                                    <div class="alert alert-danger mt-2">
+                                        {% for error in form.adjuntos.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+
 
                         <!-- Vista Previa de Imágenes -->
                         <div id="previewContainer" class="mb-4">
@@ -97,7 +108,10 @@
                                 <i class="bi bi-x-circle"></i> Cancelar
                             </a>
 
-                            {{ form.submit(class="btn prolink-btn btn-lg px-5") }}
+                            <button type="submit" class="btn prolink-btn btn-lg px-5">
+                                Crear Ticket
+                            </button>
+
                         </div>
 
                     </form>
@@ -109,137 +123,134 @@
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
+
     const dropZone = document.getElementById('dropZone');
     const fileInput = document.getElementById('fileInput');
     const imagePreview = document.getElementById('imagePreview');
-    
-    // Hacer el drop zone clickeable
-    dropZone.addEventListener('click', () => fileInput.click());
-    
-    // Drag and drop
-    dropZone.addEventListener('dragover', (e) => {
+    const previewContainer = document.getElementById('previewContainer');
+
+    let dataTransfer = new DataTransfer();
+
+    /* =========================
+       CLICK + DRAG & DROP
+    ========================== */
+
+    dropZone.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        fileInput.click();
+    });
+
+    dropZone.addEventListener('dragover', e => {
         e.preventDefault();
         dropZone.style.backgroundColor = '#e7f3ff';
-        dropZone.style.borderColor = 'var(--prolink-blue)';
     });
-    
+
     dropZone.addEventListener('dragleave', () => {
         dropZone.style.backgroundColor = '#f8f9fa';
-        dropZone.style.borderColor = '#dee2e6';
     });
-    
-    dropZone.addEventListener('drop', (e) => {
+
+    dropZone.addEventListener('drop', e => {
         e.preventDefault();
         dropZone.style.backgroundColor = '#f8f9fa';
-        dropZone.style.borderColor = '#dee2e6';
-        
-        const files = e.dataTransfer.files;
-        fileInput.files = files;
-        updatePreview();
+        addFiles(e.dataTransfer.files);
     });
-    
-    // Cuando se seleccionan archivos
-    fileInput.addEventListener('change', updatePreview);
-    
+
+    fileInput.addEventListener('change', e => {
+        addFiles(e.target.files);
+    });
+
+    /* =========================
+       FUNCIONES
+    ========================== */
+
+    function addFiles(files) {
+        Array.from(files).forEach(file => {
+            if ([...dataTransfer.files].some(f => f.name === file.name)) return;
+            dataTransfer.items.add(file);
+        });
+        fileInput.files = dataTransfer.files;
+        updatePreview();
+    }
+
     function updatePreview() {
         imagePreview.innerHTML = '';
-        const files = fileInput.files;
-        
-        if (files.length === 0) {
-            document.getElementById('previewContainer').style.display = 'none';
+
+        if (fileInput.files.length === 0) {
+            previewContainer.style.display = 'none';
             return;
         }
-        
-        document.getElementById('previewContainer').style.display = 'block';
-        
-        Array.from(files).forEach((file, index) => {
+
+        previewContainer.style.display = 'block';
+
+        Array.from(fileInput.files).forEach((file, index) => {
+            const col = document.createElement('div');
+            col.className = 'col-sm-6 col-md-4 col-lg-3';
+
+            // Imagen
             if (file.type.startsWith('image/')) {
                 const reader = new FileReader();
-                
-                reader.onload = (e) => {
-                    const col = document.createElement('div');
-                    col.className = 'col-sm-6 col-md-4 col-lg-3';
-                    
-                    col.innerHTML = `
-                        <div class="card position-relative overflow-hidden">
-                            <img src="${e.target.result}" class="card-img-top" style="height: 150px; object-fit: cover;">
-                            <div class="card-body p-2">
-                                <small class="text-truncate" title="${file.name}">${file.name}</small>
-                                <small class="text-muted d-block">${(file.size / 1024).toFixed(2)} KB</small>
-                            </div>
-                            <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-1" 
-                                    onclick="removeImage(this, ${index})">
-                                <i class="bi bi-trash"></i>
-                            </button>
-                        </div>
-                    `;
-                    
+                reader.onload = e => {
+                    col.innerHTML = previewHTML(
+                        `<img src="${e.target.result}" class="card-img-top" style="height:150px; object-fit:cover;">`,
+                        file,
+                        index
+                    );
                     imagePreview.appendChild(col);
                 };
-                
                 reader.readAsDataURL(file);
+                return;
+            }
+
+            // PDF
+            if (file.type === 'application/pdf') {
+                col.innerHTML = previewHTML(
+                    `<i class="bi bi-file-earmark-pdf text-danger" style="font-size:3rem;"></i>`,
+                    file,
+                    index
+                );
+                imagePreview.appendChild(col);
+                return;
+            }
+
+            // Video
+            if (file.type.startsWith('video/')) {
+                col.innerHTML = previewHTML(
+                    `<i class="bi bi-camera-video text-primary" style="font-size:3rem;"></i>`,
+                    file,
+                    index
+                );
+                imagePreview.appendChild(col);
             }
         });
     }
-});
 
-function removeImage(button, index) {
-    const fileInput = document.getElementById('fileInput');
-    const dataTransfer = new DataTransfer();
-    
-    Array.from(fileInput.files).forEach((file, i) => {
-        if (i !== index) {
-            dataTransfer.items.add(file);
-        }
-    });
-    
-    fileInput.files = dataTransfer.files;
-    
-    // Actualizar vista previa
-    const updatePreview = function() {
-        const imagePreview = document.getElementById('imagePreview');
-        imagePreview.innerHTML = '';
-        const files = fileInput.files;
-        
-        if (files.length === 0) {
-            document.getElementById('previewContainer').style.display = 'none';
-            return;
-        }
-        
-        document.getElementById('previewContainer').style.display = 'block';
-        
-        Array.from(files).forEach((file, idx) => {
-            if (file.type.startsWith('image/')) {
-                const reader = new FileReader();
-                
-                reader.onload = (e) => {
-                    const col = document.createElement('div');
-                    col.className = 'col-sm-6 col-md-4 col-lg-3';
-                    
-                    col.innerHTML = `
-                        <div class="card position-relative overflow-hidden">
-                            <img src="${e.target.result}" class="card-img-top" style="height: 150px; object-fit: cover;">
-                            <div class="card-body p-2">
-                                <small class="text-truncate" title="${file.name}">${file.name}</small>
-                                <small class="text-muted d-block">${(file.size / 1024).toFixed(2)} KB</small>
-                            </div>
-                            <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-1" 
-                                    onclick="removeImage(this, ${idx})">
-                                <i class="bi bi-trash"></i>
-                            </button>
-                        </div>
-                    `;
-                    
-                    imagePreview.appendChild(col);
-                };
-                
-                reader.readAsDataURL(file);
-            }
-        });
+    function previewHTML(content, file, index) {
+        return `
+            <div class="card position-relative text-center p-3">
+                ${content}
+                <div class="card-body p-2">
+                    <small class="text-truncate d-block">${file.name}</small>
+                    <small class="text-muted">${(file.size / 1024).toFixed(2)} KB</small>
+                </div>
+                <button type="button"
+                        class="btn btn-sm btn-danger position-absolute top-0 end-0 m-1"
+                        onclick="removeImage(${index})">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </div>
+        `;
+    }
+
+    window.removeImage = function (index) {
+        const files = [...dataTransfer.files].filter((_, i) => i !== index);
+        dataTransfer = new DataTransfer();
+        files.forEach(f => dataTransfer.items.add(f));
+        fileInput.files = dataTransfer.files;
+        updatePreview();
     };
-    
-    updatePreview();
-}
+});
 </script>
+
 {% endblock %}

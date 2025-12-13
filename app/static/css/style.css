@@ -296,3 +296,43 @@ footer {
 
 
 
+/* ============================= */
+/* IMÁGENES Y MODALES – ESTABLE */
+/* ============================= */
+
+.img-preview-modal {
+    max-width: 100%;
+    max-height: 80vh;
+    object-fit: contain;
+}
+
+/* Miniaturas del ticket */
+.img-thumb-ticket {
+    display: block;
+    transition: transform 0.2s ease-in-out;
+    will-change: transform;
+}
+
+/* Hover SOLO en la imagen (no en la card) */
+.img-thumb-ticket:hover {
+    transform: scale(1.02);
+}
+
+/* Evita que Bootstrap altere el layout de la card */
+.card {
+    backface-visibility: hidden;
+}
+
+/* IMPORTANTE: no transformar la card en hover */
+.card:hover {
+    transform: none !important;
+}
+
+/* Z-index correcto para modales */
+.modal {
+    z-index: 1050;
+}
+
+.modal-backdrop {
+    z-index: 1040;
+}

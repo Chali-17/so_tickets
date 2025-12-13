@@ -148,3 +148,24 @@ EXECUTE PROCEDURE actualizar_fecha_actualizacion();
 -- JOIN usuarios u ON s.fk_id_usuario_soporte = u.id_usuario
 -- WHERE s.fk_id_ticket = 1
 -- ORDER BY s.fecha_creacion DESC;
+
+
+-- 6. TABLA ADJUNTOS DE SEGUIMIENTOS
+CREATE TABLE IF NOT EXISTS adjuntos_seguimientos (
+    id_adjunto SERIAL PRIMARY KEY,
+    fk_id_seguimiento INTEGER NOT NULL,
+    nombre_archivo VARCHAR(255) NOT NULL,
+    ruta_archivo TEXT NOT NULL,
+    tipo_archivo VARCHAR(100),
+    tamaño_bytes BIGINT,
+    fecha_carga TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_adjuntos_seguimiento
+        FOREIGN KEY (fk_id_seguimiento)
+        REFERENCES seguimientos (id_seguimiento)
+        ON DELETE CASCADE
+);
+
+-- Índice para mejorar búsquedas de adjuntos por seguimiento
+CREATE INDEX IF NOT EXISTS idx_adjuntos_seguimiento
+ON adjuntos_seguimientos(fk_id_seguimiento);

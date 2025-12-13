@@ -3,10 +3,25 @@ Formularios con WTForms
 RS2.1: Validación y protección CSRF
 """
 from flask_wtf import FlaskForm
-from flask_wtf.file import FileField, FileAllowed
-from wtforms import StringField, PasswordField, TextAreaField, SelectField, BooleanField, SubmitField
-from wtforms.validators import DataRequired, Email, Length, EqualTo, ValidationError
+from flask_wtf.file import FileAllowed
+from wtforms import (
+    StringField,
+    PasswordField,
+    TextAreaField,
+    SelectField,
+    BooleanField,
+    SubmitField,
+    MultipleFileField
+)
+from wtforms.validators import (
+    DataRequired,
+    Email,
+    Length,
+    EqualTo,
+    ValidationError
+)
 from app.models import Usuario
+
 
 
 class LoginForm(FlaskForm):
@@ -83,48 +98,65 @@ class CrearUsuarioForm(FlaskForm):
         if usuario:
             raise ValidationError('Este email ya está registrado.')
 
-
 class TicketForm(FlaskForm):
     """
     Formulario para crear tickets
-    RF2.1: Creación de tickets con título, descripción e imágenes múltiples
     """
-    titulo = StringField('Título del Inconveniente', validators=[
-        DataRequired(message='El título es requerido'),
-        Length(min=5, max=255, message='El título debe tener entre 5 y 255 caracteres')
-    ])
-    descripcion = TextAreaField('Descripción Detallada', validators=[
-        DataRequired(message='La descripción es requerida'),
-        Length(min=10, message='La descripción debe tener al menos 10 caracteres')
-    ], render_kw={'rows': 5})
-    adjuntos = FileField('Adjuntar Imágenes (Opcional - Múltiples)', 
-                         render_kw={'multiple': True},
-                         validators=[
-        FileAllowed(['png', 'jpg', 'jpeg', 'gif'], 'Solo se permiten imágenes (PNG, JPG, JPEG, GIF)')
-    ])
+
+    titulo = StringField(
+        'Título del Inconveniente',
+        validators=[DataRequired(), Length(min=5, max=255)]
+    )
+
+    descripcion = TextAreaField(
+        'Descripción Detallada',
+        validators=[DataRequired(), Length(min=10)],
+        render_kw={'rows': 5}
+    )
+
+    adjuntos = MultipleFileField(
+        'Adjuntar Archivos (Imágenes, PDF o Videos)',
+        render_kw={
+            'accept': '.png,.jpg,.jpeg,.gif,.pdf,.mp4,.webm,.mov'
+        },
+        validators=[
+            FileAllowed(
+                ['png', 'jpg', 'jpeg', 'gif', 'pdf', 'mp4', 'webm', 'mov'],
+                'Formatos permitidos: Imágenes, PDF y videos pequeños'
+            )
+        ]
+    )
+
     submit = SubmitField('Crear Ticket')
 
 
 class SeguimientoForm(FlaskForm):
-    """
-    Formulario para crear seguimientos
-    RF3.2: Notas de seguimiento con título, descripción e imágenes múltiples
-    """
-    titulo_nota = StringField('Título de la Nota', validators=[
-        DataRequired(message='El título es requerido'),
-        Length(min=5, max=255, message='El título debe tener entre 5 y 255 caracteres')
-    ])
-    descripcion_nota = TextAreaField('Descripción del Seguimiento', validators=[
-        DataRequired(message='La descripción es requerida'),
-        Length(min=10, message='La descripción debe tener al menos 10 caracteres')
-    ], render_kw={'rows': 4})
-    adjuntos = FileField('Adjuntar Imágenes (Opcional - Múltiples)', 
-                         render_kw={'multiple': True},
-                         validators=[
-        FileAllowed(['png', 'jpg', 'jpeg', 'gif'], 'Solo se permiten imágenes (PNG, JPG, JPEG, GIF)')
-    ])
-    submit = SubmitField('Agregar Seguimiento')
 
+    titulo_nota = StringField(
+        'Título de la Nota',
+        validators=[DataRequired(), Length(min=5, max=255)]
+    )
+
+    descripcion_nota = TextAreaField(
+        'Descripción del Seguimiento',
+        validators=[DataRequired(), Length(min=10)],
+        render_kw={'rows': 4}
+    )
+
+    adjuntos = MultipleFileField(
+        'Adjuntar Archivos (Imágenes, PDF o Videos)',
+        render_kw={
+            'accept': '.png,.jpg,.jpeg,.gif,.pdf,.mp4,.webm,.mov'
+        },
+        validators=[
+            FileAllowed(
+                ['png', 'jpg', 'jpeg', 'gif', 'pdf', 'mp4', 'webm', 'mov'],
+                'Formatos permitidos: Imágenes, PDF y videos pequeños'
+            )
+        ]
+    )
+
+    submit = SubmitField('Agregar Seguimiento')
 
 class CambiarEstadoForm(FlaskForm):
     """
